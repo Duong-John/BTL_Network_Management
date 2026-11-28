@@ -4,7 +4,7 @@ Thiết kế và triển khai hạ tầng mạng Doanh nghiệp dự phòng cao.
 (Active/Standby Load Balancing) giữa các VLAN.
 
 ## Bài tập lớn 2:
-> Note: Pending for update
+Triển khai NMS giám sát tập trung, Bảo mật AAA và Tự động hóa NetDevOps. Mục tiêu là giám sát và tối ưu hiệu suất hệ thống mạng; đảm bảo an ninh truy cập (AAA) và tự động hóa vận hành mạng (NetDevOps) dựa trên đồ hình mạng doanh nghiệp đã cho. Các kỹ thuật chính có thể kể như sau. Giám sát NMS Tập trung & Phân tích Lưu lượng: Cấu hình SNMPv3 trên các Router/Switch và dựng máy chủ NMS tập trung (Zabbix, PRTG hoặc Cacti). Thiết kế Dashboard theo dõi tài nguyên (CPU, RAM, băng thông cổng qua OID/MIB) và cấu hình gửi cảnh báo tự động qua Email hoặc Telegram khi vượt ngưỡng (Threshold). Cấu hình NetFlow đẩy dữ liệu về Collector để phân tích lưu lượng ứng dụng và xác định Top Talkers. Bảo mật AAA (RADIUS / TACACS+):Dựng máy chủ AAA (như FreeRADIUS) để kiểm soát đăng nhập thiết bị (Authentication), phân quyền câu lệnh CLI (Authorization) và ghi nhật ký tác vụ quản trị viên (Accounting).   Tự động hóa Mạng (NetDevOps):Viết kịch bản Python (dùng thư viện Netmiko hoặc NAPALM) hoặc Ansible Playbook để thực hiện 2 tác vụ: Tự động sao lưu định kỳ file cấu hình (running-config) của toàn bộ thiết bị về máy chủ tập trung. Đẩy cấu hình hàng loạt xuống toàn bộ hệ thống (ví dụ: tạo VLAN mới, cập nhật mật khẩu).  
 
 ## Topology:
 ![Topology](Images/Topology.png)
