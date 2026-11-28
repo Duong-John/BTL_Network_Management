@@ -115,7 +115,6 @@ flowchart TD
 ```
 #### Chi tiết hơn về công việc từng thành viên:
 1. Dương: `SRV-ANSIBLE-96`
-Công việc cần làm:
 - [ ] Kiểm tra 6 Switch (SSHv2, ip domain-name, arp timeout 300, sửa trùng privilege, Po1 native vlan 999). Trên 3 máy Server thì /etc/hosts + ~/.ssh/config trên 3 Server, 
 - [ ] Cài GUI + Chrome lên `SRV-ZABBIX-96`.
 - [ ] Cài môi trường Python venv (netmiko/napalm) + `Ansible` trên `SRV-ANSIBLE-96`.
@@ -131,7 +130,6 @@ Sản phẩm:
 - [ ] Nháp mục NetDevOps cho Báo cáo & Slide.
 
 2. Huy: `SRV-ZABBIX-96`
-Công việc cần làm:
 - [ ] Cài Zabbix Server + DB + Web trên `SRV-ZABBIX-96`.
 - [ ] Cấu hình SNMPv3 authPriv (snmp_user_96, auth sha, priv aes 128) và SNMP Traps trên cả 8 thiết bị Cisco (AI suggest maybe phối hợp với Dương đẩy bằng Ansible cho nhanh).
 - [ ] Dựng NMS_Dashboard_Group_96 theo Zero-Event Principle: chia rõ 3 khối CPU (%), RAM (%), Interface Bandwidth (In/Out bps), màu trung tính khi bình thường.
@@ -146,7 +144,6 @@ Sản phẩm:
 - [ ] Nháp mục NMS cho Báo cáo & Slide.
 
 3. Nghĩa: NetFlow Collector (cài chung trên `SRV-ZABBIX-96`, thống nhất port với Huy) + Node phát tải
-Công việc cần làm:
 - [ ] Cài NetFlow Collector (nfdump/nfsen hoặc ntopng) lắng nghe UDP 2055/9996 trên `SRV-ZABBIX-96`.
 - [ ] Chỉ bật Flexible NetFlow / NetFlow v9 trên các cổng Uplink/Gateway biên trọng yếu của `WAN-R1-96`, `WAN-R2-96` (và kiểm tra SVI trên DSW1/2 nếu IOU hỗ trợ; không bật trên ASW1–4).
 - [ ] Triển khai 1 node Linux nhẹ (có thể là Ubuntu) thay tạm VPCS hoặc tận dụng Server Farm để sinh tải thực tế (iperf3, curl, truyền file SCP/HTTP). (Cái này là vì VPCS của GNS3 ko có lệnh iperf3, curl nếu tui nhớ không nhầm).
@@ -160,7 +157,6 @@ Sản phẩm:
 - [ ] Nháp mục NetFlow + phần Slide hỗ trợ Kiên.
 
 4. Kiên: `SRV-RADIUS-99` (10.96.30.20) + Tích hợp Báo cáo & Video Demo
-Công việc cần làm:
 - [ ] Cài FreeRADIUS trên `SRV-RADIUS-96`: cấu hình tài khoản admin_96 (priv-lvl=15), thêm 1 tài khoản hạn chế quyền (vd operator_96, priv-lvl=1), cấu hình clients.conf cho dải thiết bị mạng, bật radacct detail log.
 - [ ] Cài thêm tac_plus (nhẹ) trên cùng máy để demo CLI Command Authorization & Command Accounting (hoặc chứng minh phân quyền mức priv-lvl qua FreeRADIUS + lệnh qua TACACS+).
 - [ ] Test thí điểm `aaa new-model` trên duy nhất `ASW4-96` (luôn có fallback group radius local và giữ 1 phiên Console đặc quyền).
