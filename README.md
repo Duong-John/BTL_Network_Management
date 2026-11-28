@@ -116,61 +116,61 @@ flowchart TD
 #### Chi tiết hơn về công việc từng thành viên:
 1. Dương: `SRV-ANSIBLE-96`
 Công việc cần làm:
-- [] Kiểm tra 6 Switch (SSHv2, ip domain-name, arp timeout 300, sửa trùng privilege, Po1 native vlan 999). Trên 3 máy Server thì /etc/hosts + ~/.ssh/config trên 3 Server, 
-- [] Cài GUI + Chrome lên `SRV-ZABBIX-96`.
-- [] Cài môi trường Python venv (netmiko/napalm) + `Ansible` trên `SRV-ANSIBLE-96`.
-- [] Viết `backup_config_96.py` và `push_vlan_96.py`: có Header 4 thành viên, Safety Hostname Check (không chứa "96" gọi `sys.exit()` in đúng câu `"Lỗi: Thiết bị không thuộc sở hữu của Nhóm 96!"`), bọc `try...except, os.makedirs('/backups/Group_96/', exist_ok=True)`, lưu đúng mẫu `running-config_<Hostname>.cfg`, và gọi `save_config()` sau khi đẩy cấu hình.
-- [] Tách phạm vi: `backup_config_96.py` chạy đủ 8 thiết bị; `push_vlan_96.py` chỉ chạy trên 6 Switch (DSW1–2, ASW1–4).
-- [] Viết Ansible Playbooks (.yml, đủ Header 4 thành viên): hỗ trợ đẩy cấu hình nền (SNMPv3/NetFlow nếu cần), tạo VLAN hàng loạt và đổi password hàng loạt.
+- [ ] Kiểm tra 6 Switch (SSHv2, ip domain-name, arp timeout 300, sửa trùng privilege, Po1 native vlan 999). Trên 3 máy Server thì /etc/hosts + ~/.ssh/config trên 3 Server, 
+- [ ] Cài GUI + Chrome lên `SRV-ZABBIX-96`.
+- [ ] Cài môi trường Python venv (netmiko/napalm) + `Ansible` trên `SRV-ANSIBLE-96`.
+- [ ] Viết `backup_config_96.py` và `push_vlan_96.py`: có Header 4 thành viên, Safety Hostname Check (không chứa "96" gọi `sys.exit()` in đúng câu `"Lỗi: Thiết bị không thuộc sở hữu của Nhóm 96!"`), bọc `try...except, os.makedirs('/backups/Group_96/', exist_ok=True)`, lưu đúng mẫu `running-config_<Hostname>.cfg`, và gọi `save_config()` sau khi đẩy cấu hình.
+- [ ] Tách phạm vi: `backup_config_96.py` chạy đủ 8 thiết bị; `push_vlan_96.py` chỉ chạy trên 6 Switch (DSW1–2, ASW1–4).
+- [ ] Viết Ansible Playbooks (.yml, đủ Header 4 thành viên): hỗ trợ đẩy cấu hình nền (SNMPv3/NetFlow nếu cần), tạo VLAN hàng loạt và đổi password hàng loạt.
 
 Sản phẩm:
-- [] Thư mục script Python & Playbook .yml.
-- [] Ảnh/log chạy backup thành công 8 file trong /backups/Group_96/.
-- [] Ảnh/log negative test chứng minh dừng khi sai Hostname.
-- [] Ảnh/log đẩy VLAN & đổi mật khẩu hàng loạt thành công.
-- [] Nháp mục NetDevOps cho Báo cáo & Slide.
+- [ ] Thư mục script Python & Playbook .yml.
+- [ ] Ảnh/log chạy backup thành công 8 file trong /backups/Group_96/.
+- [ ] Ảnh/log negative test chứng minh dừng khi sai Hostname.
+- [ ] Ảnh/log đẩy VLAN & đổi mật khẩu hàng loạt thành công.
+- [ ] Nháp mục NetDevOps cho Báo cáo & Slide.
 
 2. Huy: `SRV-ZABBIX-96`
 Công việc cần làm:
-- [] Cài Zabbix Server + DB + Web trên `SRV-ZABBIX-96`.
-- [] Cấu hình SNMPv3 authPriv (snmp_user_96, auth sha, priv aes 128) và SNMP Traps trên cả 8 thiết bị Cisco (AI suggest maybe phối hợp với Dương đẩy bằng Ansible cho nhanh).
-- [] Dựng NMS_Dashboard_Group_96 theo Zero-Event Principle: chia rõ 3 khối CPU (%), RAM (%), Interface Bandwidth (In/Out bps), màu trung tính khi bình thường.
-- [] Tạo Trigger áp dụng Hysteresis (Problem + Recovery expression) và chống bão cảnh báo (Single event / Time window).
-- [] Tích hợp Telegram Bot / Email nhận cảnh báo tự động cho cả sự cố Link Down và vượt ngưỡng Bandwidth (phối hợp bài test tải với Nghĩa).
+- [ ] Cài Zabbix Server + DB + Web trên `SRV-ZABBIX-96`.
+- [ ] Cấu hình SNMPv3 authPriv (snmp_user_96, auth sha, priv aes 128) và SNMP Traps trên cả 8 thiết bị Cisco (AI suggest maybe phối hợp với Dương đẩy bằng Ansible cho nhanh).
+- [ ] Dựng NMS_Dashboard_Group_96 theo Zero-Event Principle: chia rõ 3 khối CPU (%), RAM (%), Interface Bandwidth (In/Out bps), màu trung tính khi bình thường.
+- [ ] Tạo Trigger áp dụng Hysteresis (Problem + Recovery expression) và chống bão cảnh báo (Single event / Time window).
+- [ ] Tích hợp Telegram Bot / Email nhận cảnh báo tự động cho cả sự cố Link Down và vượt ngưỡng Bandwidth (phối hợp bài test tải với Nghĩa).
 
 Sản phẩm:
-- [] File dump DB / cấu hình xuất từ Zabbix Server.
-- [] Ảnh chụp NMS_Dashboard_Group_96
-- [] Bảng cấu hình SNMPv3, Traps, Triggers (có Hysteresis).
-- [] Ảnh tin nhắn cảnh báo Telegram/Email thực tế.
-- [] Nháp mục NMS cho Báo cáo & Slide.
+- [ ] File dump DB / cấu hình xuất từ Zabbix Server.
+- [ ] Ảnh chụp NMS_Dashboard_Group_96
+- [ ] Bảng cấu hình SNMPv3, Traps, Triggers (có Hysteresis).
+- [ ] Ảnh tin nhắn cảnh báo Telegram/Email thực tế.
+- [ ] Nháp mục NMS cho Báo cáo & Slide.
 
 3. Nghĩa: NetFlow Collector (cài chung trên `SRV-ZABBIX-96`, thống nhất port với Huy) + Node phát tải
 Công việc cần làm:
-- [] Cài NetFlow Collector (nfdump/nfsen hoặc ntopng) lắng nghe UDP 2055/9996 trên `SRV-ZABBIX-96`.
-- [] Chỉ bật Flexible NetFlow / NetFlow v9 trên các cổng Uplink/Gateway biên trọng yếu của `WAN-R1-96`, `WAN-R2-96` (và kiểm tra SVI trên DSW1/2 nếu IOU hỗ trợ; không bật trên ASW1–4).
-- [] Triển khai 1 node Linux nhẹ (có thể là Ubuntu) thay tạm VPCS hoặc tận dụng Server Farm để sinh tải thực tế (iperf3, curl, truyền file SCP/HTTP). (Cái này là vì VPCS của GNS3 ko có lệnh iperf3, curl nếu tui nhớ không nhầm).
-- [] Phối hợp với Huy thực hiện bài Drill-Down: sinh tải gây vượt ngưỡng trên Zabbix -> mở NetFlow chỉ mặt Top Talkers & 5-Tuple.
-- [] Backup với Kiên: Hỗ trợ dựng Slide BTL2 và biên tập hình ảnh kỹ thuật.
+- [ ] Cài NetFlow Collector (nfdump/nfsen hoặc ntopng) lắng nghe UDP 2055/9996 trên `SRV-ZABBIX-96`.
+- [ ] Chỉ bật Flexible NetFlow / NetFlow v9 trên các cổng Uplink/Gateway biên trọng yếu của `WAN-R1-96`, `WAN-R2-96` (và kiểm tra SVI trên DSW1/2 nếu IOU hỗ trợ; không bật trên ASW1–4).
+- [ ] Triển khai 1 node Linux nhẹ (có thể là Ubuntu) thay tạm VPCS hoặc tận dụng Server Farm để sinh tải thực tế (iperf3, curl, truyền file SCP/HTTP). (Cái này là vì VPCS của GNS3 ko có lệnh iperf3, curl nếu tui nhớ không nhầm).
+- [ ] Phối hợp với Huy thực hiện bài Drill-Down: sinh tải gây vượt ngưỡng trên Zabbix -> mở NetFlow chỉ mặt Top Talkers & 5-Tuple.
+- [ ] Backup với Kiên: Hỗ trợ dựng Slide BTL2 và biên tập hình ảnh kỹ thuật.
 
 Sản phẩm:
-- [] File cấu hình NetFlow Exporter trên Router/DSW & Collector.
-- [] Ảnh biểu đồ phân tích băng thông theo ứng dụng (5-Tuple) và bảng Top Talkers.
-- [] Ảnh chuỗi minh họa Drill-Down (từ Zabbix -> NetFlow).
-- [] Nháp mục NetFlow + phần Slide hỗ trợ Kiên.
+- [ ] File cấu hình NetFlow Exporter trên Router/DSW & Collector.
+- [ ] Ảnh biểu đồ phân tích băng thông theo ứng dụng (5-Tuple) và bảng Top Talkers.
+- [ ] Ảnh chuỗi minh họa Drill-Down (từ Zabbix -> NetFlow).
+- [ ] Nháp mục NetFlow + phần Slide hỗ trợ Kiên.
 
 4. Kiên: `SRV-RADIUS-99` (10.96.30.20) + Tích hợp Báo cáo & Video Demo
 Công việc cần làm:
-- [] Cài FreeRADIUS trên `SRV-RADIUS-96`: cấu hình tài khoản admin_96 (priv-lvl=15), thêm 1 tài khoản hạn chế quyền (vd operator_96, priv-lvl=1), cấu hình clients.conf cho dải thiết bị mạng, bật radacct detail log.
-- [] Cài thêm tac_plus (nhẹ) trên cùng máy để demo CLI Command Authorization & Command Accounting (hoặc chứng minh phân quyền mức priv-lvl qua FreeRADIUS + lệnh qua TACACS+).
-- [] Test thí điểm `aaa new-model` trên duy nhất `ASW4-96` (luôn có fallback group radius local và giữ 1 phiên Console đặc quyền).
-- [] Triển khai AAA và ACL bảo vệ VTY/Server Farm lên đủ 8 thiết bị (bắt buộc mở dải 10.96.30.0/24 và 10.96.99.0/24 cho SSH, SNMP, NetFlow, RADIUS).
-- [] Tổng hợp Báo cáo (BTL2_BaoCao_Nhom96.pdf), hoàn thiện Slide cùng Nghĩa, chủ trì quay & dựng Video Demo 3–5 phút (BTL2_Demo_Nhom96.mp4).
+- [ ] Cài FreeRADIUS trên `SRV-RADIUS-96`: cấu hình tài khoản admin_96 (priv-lvl=15), thêm 1 tài khoản hạn chế quyền (vd operator_96, priv-lvl=1), cấu hình clients.conf cho dải thiết bị mạng, bật radacct detail log.
+- [ ] Cài thêm tac_plus (nhẹ) trên cùng máy để demo CLI Command Authorization & Command Accounting (hoặc chứng minh phân quyền mức priv-lvl qua FreeRADIUS + lệnh qua TACACS+).
+- [ ] Test thí điểm `aaa new-model` trên duy nhất `ASW4-96` (luôn có fallback group radius local và giữ 1 phiên Console đặc quyền).
+- [ ] Triển khai AAA và ACL bảo vệ VTY/Server Farm lên đủ 8 thiết bị (bắt buộc mở dải 10.96.30.0/24 và 10.96.99.0/24 cho SSH, SNMP, NetFlow, RADIUS).
+- [ ] Tổng hợp Báo cáo (BTL2_BaoCao_Nhom96.pdf), hoàn thiện Slide cùng Nghĩa, chủ trì quay & dựng Video Demo 3–5 phút (BTL2_Demo_Nhom96.mp4).
 
 Sản phẩm:
-- [] File cấu hình xuất từ FreeRADIUS (users, clients.conf, tac_plus.conf).
-- [] Ảnh chứng minh đủ 3 trụ cột AAA: đăng nhập admin_96, bị từ chối lệnh khi dùng user quyền thấp, và nội dung log `/var/log/freeradius/radacct/.../detail`
--[] Bộ nộp cuối BTL2_Nhom96.zip hoàn chỉnh (.gns3, /Source_and_Scripts/, PDF, PPTX, MP4).
+- [ ] File cấu hình xuất từ FreeRADIUS (users, clients.conf, tac_plus.conf).
+- [ ] Ảnh chứng minh đủ 3 trụ cột AAA: đăng nhập admin_96, bị từ chối lệnh khi dùng user quyền thấp, và nội dung log `/var/log/freeradius/radacct/.../detail`
+- [ ] Bộ nộp cuối BTL2_Nhom96.zip hoàn chỉnh (.gns3, /Source_and_Scripts/, PDF, PPTX, MP4).
 
 
 ## Quy hoạch IPAM - VLSM:
@@ -189,3 +189,7 @@ Các file PDF và Slide trình bày về Bài tập lớn 1.
 ## Best-Practice (Trích xuất từ Slide lý thuyết):
 [BTL1 Best Practice](Docs/BTL1-practice.md)
 [BTL2 Best Practice](Docs/BTL2-practice.md)
+
+## Other instruction (Old):
+Đây là link cũ tới Google Docs, hướng dẫn kết nối chạy GNS3 hồi đó nhé.
+[GNS3 Connect](https://docs.google.com/document/d/1U1Dwx6KiZu_nerVl645Fl6TAiWpagkVSutSBnBSF7dM/edit?usp=sharing)
