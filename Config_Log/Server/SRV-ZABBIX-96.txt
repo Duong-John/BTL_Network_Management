@@ -34,3 +34,32 @@ sudo netplan apply
 cat /proc/net/bonding/bond0
 ip -br addr show bond0
 ping -c 3 10.96.30.254
+
+# ============================================   BTL2   ======================================================== 
+
+# --- CAI DAT GIAO DIEN CHO VM BANG XFCE và LightDM ---
+sudo apt update
+sudo DEBIAN_FRONTEND=noninteractive apt install -y --no-install-recommends xfce4 xfce4-terminal lightdm lightdm-gtk-greeter xorg dbus-x11 fonts-dejavu
+sudo systemctl set-default graphical.target
+# Check this systemctl get-default and it returns graphical.target
+# Check this which lightdm and it returns the path to lightdm at usr bin
+
+# --- CAI DAT GOOGLE ---
+cd /tmp
+wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install -y ./google-chrome-stable_current_amd64.deb
+rm -f google-chrome-stable_current_amd64.deb
+# Remember to check this command google-chrome --version
+
+# --- KIEM TRA AN TOAN bond0 TRUOC KHI TAT MAY ---
+systemctl is-active NetworkManager || echo "OK: NetworkManager khong chay"
+ls -l /etc/netplan/
+# It will returns OK NetworkManager khong chay with 1 yalm
+
+# After all of this from CAI DAT GIAO DIEN CHO VM BANG XFCE và LightDM, you will turn of the VM
+# Change console type from telnet to vnc and turn it on
+
+
+
+
+
