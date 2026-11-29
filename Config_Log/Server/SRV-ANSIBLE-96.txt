@@ -34,3 +34,55 @@ sudo netplan apply
 cat /proc/net/bonding/bond0
 ip -br addr show bond0
 ping -c 3 10.96.30.254
+
+# ============================================   BTL2   ======================================================== 
+
+# --- TAO CAY THU MUC PHAN QUYEN ---
+mkdir -p ~/netdevops_96/{scripts,ansible,logs}
+sudo mkdir -p /backups/Group_96
+sudo chown -R "$USER:$USER" /backups
+# You can run s -ld /backups/Group_96 ~/netdevops_96 and the owner should be osboxes osboxes
+
+# --- CAI DAT GOI HE THONG, PYTHON VENV ---
+# Packages are: python3-venv, sshpass. 
+# Along with ~/netdevops_96/.venv. Python netmiko, napalm, ansible, paramiko and the collection of cisco.ios
+sudo apt update
+sudo apt install -y python3-venv python3-pip sshpass git
+
+python3 -m venv ~/netdevops_96/.venv
+source ~/netdevops_96/.venv/bin/activate
+
+pip install --upgrade pip
+pip install netmiko napalm paramiko ansible
+ansible-galaxy collection install cisco.ios ansible.netcommon
+
+# Run to check: python -c "import netmiko, napalm, paramiko; print('Python NetDevOps OK')" && ansible --version | head -n 3 && ansible-galaxy collection list | grep cisco.ios
+
+# --- KIEM TRA CONG 22 TOI CAC THIET BI MANG ---
+for ip in 10.96.254.1 10.96.254.2 10.96.99.252 10.96.99.253 10.96.99.11 10.96.99.12 10.96.99.13 10.96.99.14; do
+  nc -zv -w 3 "$ip" 22
+done
+# All 8 devices should return succeed
+
+# --- TAO LAI FILE SSH CONFIG BAN DAU (DO LA BI LOI)
+mkdir -p ~/.ssh && chmod 700 ~/.ssh
+cat <<'EOF' > ~/.ssh/config
+Host 10.96.*
+    KexAlgorithms +diffie-hellman-group-exchange-sha1,diffie-hellman-group14-sha1,diffie-hellman-group1-sha1
+    HostKeyAlgorithms +ssh-rsa
+    PubkeyAcceptedAlgorithms +ssh-rsa
+    Ciphers +aes128-cbc,3des-cbc,aes192-cbc,aes256-cbc
+    StrictHostKeyChecking no
+    UserKnownHostsFile /dev/null
+EOF
+chmod 600 ~/.ssh/config
+
+# --- KIEM TRA KET NOI SSH ---
+ssh admin_96@10.96.254.1
+ssh admin_96@10.96.99.252
+ssh admin_96@10.96.99.11
+# You should be able to login the Switches
+
+
+
+
