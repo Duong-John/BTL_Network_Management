@@ -84,6 +84,338 @@ ssh admin_96@10.96.99.252
 ssh admin_96@10.96.99.11
 # You should be able to login the Switches
 
+# --- TAO FILE CAU HINH: ansible.cfg ---
+cat <<'EOF' > ~/netdevops_96/ansible/ansible.cfg
+[defaults]
+inventory = ./inventory.ini
+host_key_checking = False
+retry_files_enabled = False
+stdout_callback = yaml
+interpreter_python = auto_silent
+timeout = 30
+
+[persistent_connection]
+connect_timeout = 30
+command_timeout = 30
+EOF
+
+# --- Tạo file inventory.ini ---
+cat <<'EOF' > ~/netdevops_96/ansible/inventory.ini
+# ==============================================================================
+# MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS)
+# NHOM 96 (Hang so M = 96)
+# DANH SACH THANH VIEN:
+#   1. 2310596 - Nguyen Anh Duong (Nhom truong)
+#   2. 2311147 - Huynh Duc Huy
+#   3. 2312271 - Nguyen Trong Nghia
+#   4. 2311744 - Tran Trung Kien
+# ==============================================================================
+
+[wan_routers]
+WAN-R1-96 ansible_host=10.96.254.1
+WAN-R2-96 ansible_host=10.96.254.2
+
+[wan_routers:vars]
+snmp_source_intf=Loopback0
+admin_priv=15
+
+[dsw_switches]
+DSW1-96 ansible_host=10.96.99.252
+DSW2-96 ansible_host=10.96.99.253
+
+[dsw_switches:vars]
+snmp_source_intf=Loopback0
+admin_priv=1
+
+[asw_switches]
+ASW1-96 ansible_host=10.96.99.11
+ASW2-96 ansible_host=10.96.99.12
+ASW3-96 ansible_host=10.96.99.13
+ASW4-96 ansible_host=10.96.99.14
+
+[asw_switches:vars]
+snmp_source_intf=Vlan99
+admin_priv=1
+
+[switches:children]
+dsw_switches
+asw_switches
+
+[all_network:children]
+wan_routers
+switches
+
+[all_network:vars]
+ansible_connection=ansible.netcommon.network_cli
+ansible_network_os=cisco.ios.ios
+ansible_network_cli_ssh_type=paramiko
+ansible_user=admin_96
+ansible_password=Pass_96@CO3151
+ansible_become=yes
+ansible_become_method=enable
+ansible_become_password=Pass_96@CO3151
+group_id=96
+zabbix_server_ip=10.96.30.10
+EOF
+
+# --- KIEM TRA KET NOI ANSIBLE TOI 8 THIET BI ---
+source ~/netdevops_96/.venv/bin/activate
+cd ~/netdevops_96/ansible
+ansible all_network -m cisco.ios.ios_command -a "commands='show running-config | include ^hostname'"
+# All should return SUCCESS
+
+# --- Playbook 1: DAY VLAN HANG LOAT XUONG 6 Switches ---
+cat <<'EOF' > ~/netdevops_96/ansible/push_vlan_96.yml
+---
+# ==============================================================================
+# MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS)
+# NHOM 96 (Hang so M = 96)
+# DANH SACH THANH VIEN:
+#   1. 2310596 - Nguyen Anh Duong (Nhom truong)
+#   2. 2311147 - Huynh Duc Huy
+#   3. 2312271 - Nguyen Trong Nghia
+#   4. 2311744 - Tran Trung Kien
+# MUC DICH: Playbook Ansible day VLAN moi hang loat xuong 6 Switch (DSW1-2, ASW1-4)
+# ==============================================================================
+
+- name: Day cau hinh VLAN hang loat tren 6 Switch Nhom 96
+  hosts: switches
+  gather_facts: no
+  vars:
+    vlan_id: 50
+    vlan_name: IOT_LAB_96
+
+  tasks:
+    - name: Doc Hostname thuc te cua thiet bi
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Kiem tra an toan Hostname phai chua chuoi 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+        success_msg: "Xac nhan Hostname hop le: {{ hostname_out.stdout[0] }}"
+
+    - name: Tao VLAN {{ vlan_id }} ({{ vlan_name }}) va luu startup-config
+      cisco.ios.ios_config:
+        parents:
+          - "vlan {{ vlan_id }}"
+        lines:
+          - "name {{ vlan_name }}"
+        save_when: modified
+
+    - name: Xac minh VLAN {{ vlan_id }} da ton tai tren Switch
+      cisco.ios.ios_command:
+        commands:
+          - "show vlan brief | include ^{{ vlan_id }} "
+      register: vlan_verify
+
+    - name: Hien thi ket qua kiem tra VLAN
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} -> {{ vlan_verify.stdout[0] }}"
+EOF
+
+# --- Playbook 2: DAY CAU HINH NEN SNMPv3 & NetFlow ---
+cat <<'EOF' > ~/netdevops_96/ansible/push_snmpv3_netflow_96.yml
+---
+# ==============================================================================
+# MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS)
+# NHOM 96 (Hang so M = 96)
+# DANH SACH THANH VIEN:
+#   1. 2310596 - Nguyen Anh Duong (Nhom truong)
+#   2. 2311147 - Huynh Duc Huy
+#   3. 2312271 - Nguyen Trong Nghia
+#   4. 2311744 - Tran Trung Kien
+# MUC DICH: Day cau hinh nen SNMPv3 (authPriv) tren 8 thiet bi va
+#           Flexible NetFlow v9 tren 2 WAN Border Router
+# ==============================================================================
+
+- name: Play 1 - Trien khai SNMPv3 authPriv & Traps tren toan bo 8 thiet bi
+  hosts: all_network
+  gather_facts: no
+  tags: [snmpv3]
+  vars:
+    snmp_user: snmp_user_96
+    snmp_group: SNMP_GRP_96
+    snmp_auth_pass: Auth_96@CO3151
+    snmp_priv_pass: Priv_96@CO3151
+
+  tasks:
+    - name: Doc Hostname thuc te
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Kiem tra an toan Hostname chua chuoi 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+
+    - name: Cau hinh SNMPv3 authPriv (SHA + AES 128) va Traps ve SRV-ZABBIX-96
+      cisco.ios.ios_config:
+        lines:
+          - snmp-server view ISO_VIEW iso included
+          - "snmp-server group {{ snmp_group }} v3 priv read ISO_VIEW"
+          - "snmp-server user {{ snmp_user }} {{ snmp_group }} v3 auth sha {{ snmp_auth_pass }} priv aes 128 {{ snmp_priv_pass }}"
+          - "snmp-server trap-source {{ snmp_source_intf }}"
+          - "snmp-server host {{ zabbix_server_ip }} version 3 priv {{ snmp_user }}"
+          - snmp-server enable traps snmp linkdown linkup coldstart warmstart
+          - snmp-server enable traps config
+          - snmp-server location HCMUT-Lab-Group96
+          - snmp-server contact admin_96@hcmut.edu.vn
+        save_when: modified
+
+    - name: Xac minh user SNMPv3 da duoc tao
+      cisco.ios.ios_command:
+        commands:
+          - show snmp user
+      register: snmp_verify
+
+    - name: Hien thi thong tin SNMPv3
+      ansible.builtin.debug:
+        msg: "{{ snmp_verify.stdout_lines[0] }}"
+
+- name: Play 2 - Trien khai Flexible NetFlow v9 tren 2 WAN Border Router
+  hosts: wan_routers
+  gather_facts: no
+  tags: [netflow]
+  vars:
+    netflow_collector_ip: 10.96.30.10
+    netflow_collector_port: 2055
+    netflow_interfaces:
+      - GigabitEthernet0/0
+      - GigabitEthernet0/1
+      - GigabitEthernet0/2
+
+  tasks:
+    - name: Doc Hostname thuc te
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Kiem tra an toan Hostname chua chuoi 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+
+    - name: Tao Flow Record 5-Tuple (NETFLOW_REC_96)
+      cisco.ios.ios_config:
+        parents:
+          - flow record NETFLOW_REC_96
+        lines:
+          - description 5-Tuple Traffic Analysis Nhom 96
+          - match ipv4 protocol
+          - match ipv4 source address
+          - match ipv4 destination address
+          - match transport source-port
+          - match transport destination-port
+          - collect counter bytes
+          - collect counter packets
+          - collect interface input
+          - collect interface output
+
+    - name: Tao Flow Exporter day ve Collector (NETFLOW_EXP_96)
+      cisco.ios.ios_config:
+        parents:
+          - flow exporter NETFLOW_EXP_96
+        lines:
+          - description Export to NetFlow Collector Group 96
+          - "destination {{ netflow_collector_ip }}"
+          - source Loopback0
+          - "transport udp {{ netflow_collector_port }}"
+          - export-protocol netflow-v9
+
+    - name: Tao Flow Monitor (NETFLOW_MON_96)
+      cisco.ios.ios_config:
+        parents:
+          - flow monitor NETFLOW_MON_96
+        lines:
+          - exporter NETFLOW_EXP_96
+          - record NETFLOW_REC_96
+          - cache timeout active 60
+          - cache timeout inactive 15
+
+    - name: Ap Flow Monitor chieu input len cac cong Uplink/Transit bien
+      cisco.ios.ios_config:
+        parents:
+          - "interface {{ item }}"
+        lines:
+          - ip flow monitor NETFLOW_MON_96 input
+        save_when: modified
+      loop: "{{ netflow_interfaces }}"
+
+    - name: Kiem tra trang thai Flow Exporter
+      cisco.ios.ios_command:
+        commands:
+          - show flow exporter NETFLOW_EXP_96
+      register: nf_verify
+
+    - name: Hien thi ket qua NetFlow Exporter
+      ansible.builtin.debug:
+        msg: "{{ nf_verify.stdout_lines[0] }}"
+EOF
+
+# --- Playbook 3: DOI MAT KHAU HANG LOAT ---
+cat <<'EOF' > ~/netdevops_96/ansible/change_password_96.yml
+---
+# ==============================================================================
+# MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS)
+# NHOM 96 (Hang so M = 96)
+# DANH SACH THANH VIEN:
+#   1. 2310596 - Nguyen Anh Duong (Nhom truong)
+#   2. 2311147 - Huynh Duc Huy
+#   3. 2312271 - Nguyen Trong Nghia
+#   4. 2311744 - Tran Trung Kien
+# MUC DICH: Cap nhat mat khau quan tri (enable secret & admin_96) hang loat
+#           tren toan bo 8 thiet bi mang.
+# ==============================================================================
+
+- name: Cap nhat mat khau quan tri hang loat tren 8 thiet bi Nhom 96
+  hosts: all_network
+  gather_facts: no
+  vars:
+    new_password: "Pass_96@CO3151_New"
+
+  tasks:
+    - name: Doc Hostname thuc te
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Kiem tra an toan Hostname chua chuoi 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+
+    - name: Cap nhat enable secret va mat khau admin_96
+      cisco.ios.ios_config:
+        lines:
+          - "enable secret {{ new_password }}"
+          - "username admin_96 privilege {{ admin_priv }} secret {{ new_password }}"
+        save_when: modified
+
+    - name: Xac minh hash mat khau da duoc ghi nhan trong running-config
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^enable secret|^username admin_96
+      register: pwd_verify
+
+    - name: In thong tin xac nhan da cap nhat mat khau
+      ansible.builtin.debug:
+        msg: "{{ pwd_verify.stdout_lines[0] }}"
+EOF
+
+
+
 
 
 
