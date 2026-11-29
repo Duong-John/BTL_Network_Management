@@ -1,13 +1,29 @@
+![Version](https://img.shields.io/badge/Project-1_&_2-blue.svg)
+![Status](https://img.shields.io/badge/Status-In_progress-orange.svg)
+![Platform](https://img.shields.io/badge/Framework-GNS3-0078D6.svg)
+
 # Bài tập lớn - Quản trị Mạng (Network Management Project)
 ## Bài tập lớn 1:
 Thiết kế và triển khai hạ tầng mạng Doanh nghiệp dự phòng cao. Mục tiêu hướng đến xây dựng hạ tầng mạng mô hình 3 lớp (Core, Distribution, Access) bền vững, loại bỏ các điểm lỗi đơn lẻ. Các nội dụng chính cần thực hiện bao gồm: Quy hoạch vùng địa chỉ IPAM sử dụng kỹ thuật VLSM và phân vùng VLAN/Inter, VLAN Routing. Cấu hình dự phòng Lớp 2: RSTP (chống bão Broadcast) và EtherChannel (LACP) gộp kênh băng thông. Cấu hình dự phòng Lớp 3 Gateway: HSRP hoặc VRRP với cơ chế chia tải chéo 
 (Active/Standby Load Balancing) giữa các VLAN.
 
 ## Bài tập lớn 2:
-Triển khai NMS giám sát tập trung, Bảo mật AAA và Tự động hóa NetDevOps. Mục tiêu là giám sát và tối ưu hiệu suất hệ thống mạng; đảm bảo an ninh truy cập (AAA) và tự động hóa vận hành mạng (NetDevOps) dựa trên đồ hình mạng doanh nghiệp đã cho. Các kỹ thuật chính có thể kể như sau. Giám sát NMS Tập trung & Phân tích Lưu lượng: Cấu hình SNMPv3 trên các Router/Switch và dựng máy chủ NMS tập trung (Zabbix, PRTG hoặc Cacti). Thiết kế Dashboard theo dõi tài nguyên (CPU, RAM, băng thông cổng qua OID/MIB) và cấu hình gửi cảnh báo tự động qua Email hoặc Telegram khi vượt ngưỡng (Threshold). Cấu hình NetFlow đẩy dữ liệu về Collector để phân tích lưu lượng ứng dụng và xác định Top Talkers. Bảo mật AAA (RADIUS / TACACS+):Dựng máy chủ AAA (như FreeRADIUS) để kiểm soát đăng nhập thiết bị (Authentication), phân quyền câu lệnh CLI (Authorization) và ghi nhật ký tác vụ quản trị viên (Accounting).   Tự động hóa Mạng (NetDevOps):Viết kịch bản Python (dùng thư viện Netmiko hoặc NAPALM) hoặc Ansible Playbook để thực hiện 2 tác vụ: Tự động sao lưu định kỳ file cấu hình (running-config) của toàn bộ thiết bị về máy chủ tập trung. Đẩy cấu hình hàng loạt xuống toàn bộ hệ thống (ví dụ: tạo VLAN mới, cập nhật mật khẩu).  
+Triển khai NMS giám sát tập trung, Bảo mật AAA và Tự động hóa NetDevOps. 
+- Giám sát và tối ưu hiệu suất hệ thống mạng; đảm bảo an ninh truy cập (AAA) và tự động hóa vận hành mạng (NetDevOps) dựa trên đồ hình mạng doanh nghiệp đã cho. Các kỹ thuật chính có thể kể như sau. Giám sát NMS Tập trung & Phân tích Lưu lượng: Cấu hình SNMPv3 trên các Router/Switch và dựng máy chủ NMS tập trung (Zabbix, PRTG hoặc Cacti). Thiết kế Dashboard theo dõi tài nguyên (CPU, RAM, băng thông cổng qua OID/MIB) và cấu hình gửi cảnh báo tự động qua Email hoặc Telegram khi vượt ngưỡng (Threshold).
+
+- Cấu hình NetFlow đẩy dữ liệu về Collector để phân tích lưu lượng ứng dụng và xác định Top Talkers. Bảo mật AAA (RADIUS / TACACS+):Dựng máy chủ AAA (như FreeRADIUS) để kiểm soát đăng nhập thiết bị (Authentication), phân quyền câu lệnh CLI (Authorization) và ghi nhật ký tác vụ quản trị viên (Accounting).   
+
+- Tự động hóa Mạng (NetDevOps):Viết kịch bản Python (dùng thư viện Netmiko hoặc NAPALM) hoặc Ansible Playbook để thực hiện 2 tác vụ: Tự động sao lưu định kỳ file cấu hình (running-config) của toàn bộ thiết bị về máy chủ tập trung. Đẩy cấu hình hàng loạt xuống toàn bộ hệ thống (ví dụ: tạo VLAN mới, cập nhật mật khẩu).  
 
 ## Topology:
 ![Topology](Images/Topology.png)
+
+### Vai trò của các Server:
+- **SRV-ZABBIX-96**: Phụ trách Giám sát (NMS & NetFlow). Đóng vai trò quan sát: theo dõi CPU, RAM, lưu lượng cổng qua SNMPv3, phân tích Top Talkers qua NetFlow và bắn cảnh báo Telegram/Email khi có sự cố.
+
+- **SRV-RADIUS-96**: Phụ trách Bảo mật (AAA). Đóng vai trò bảo vệ: kiểm soát ai được đăng nhập vào thiết bị (Authentication), được gõ lệnh gì (Authorization) và ghi nhật ký thao tác (Accounting).
+
+- **SRV-ANSIBLE-96**: Tự động hóa (NetDevOps). Đóng vai trò tự động hóa: thay vì kỹ sư phải SSH thủ công vào từng Router/Switch để copy-paste lệnh (dễ gõ nhầm, mất thời gian), máy chủ này dùng Python và Ansible điều khiển hàng loạt thiết bị cùng lúc qua SSH.
 ## Thành viên - Nhiệm vụ:
 > Note: Project folder là 'BTL_v0'
 ### Phân công BTL1:
