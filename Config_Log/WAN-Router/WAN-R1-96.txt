@@ -16,7 +16,7 @@ banner motd ^C
 ^C
 
 ! --- 2. SSHv2 & LOCAL AAA SECURITY (THEO SLIDE PRACTICE) ---
-username admin_96 privilege 15 secret Pass_96@CO3151
+username admin_96 privilege 1 secret Pass_96@CO3151
 crypto key generate rsa general-keys modulus 2048
 ip ssh version 2
 ip ssh time-out 60

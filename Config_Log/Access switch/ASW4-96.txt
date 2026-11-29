@@ -11,6 +11,9 @@ no ip routing
 service password-encryption
 enable secret Pass_96@CO3151
 username admin_96 privilege 1 secret Pass_96@CO3151
+ip domain-name hcmut.edu.vn
+crypto key generate rsa general-keys modulus 2048
+ip ssh version 2
 line console 0
 no privilege level 15
 login local
@@ -158,6 +161,7 @@ interface range Ethernet0/0 - 1
  switchport mode trunk
  switchport trunk native vlan 999
  switchport trunk allowed vlan 10,20,30,99
+ spanning-tree link-type point-to-point
  no shutdown
 exit
 

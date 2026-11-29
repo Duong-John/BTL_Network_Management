@@ -4,6 +4,8 @@ configure terminal
 ! --- A. CẤU HÌNH CƠ SỞ & BẢO MẬT SSH ---
 hostname DSW1-96
 ip routing
+no ip domain-lookup
+ip domain-name hcmut.edu.vn
 service password-encryption
 enable secret Pass_96@CO3151
 username admin_96 privilege 1 secret Pass_96@CO3151
@@ -62,6 +64,7 @@ interface range Ethernet0/2 - 3, Ethernet1/2 - 3
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30,99
  spanning-tree guard root
+ spanning-tree link-type point-to-point
  no shutdown
  exit
 
@@ -107,6 +110,10 @@ router ospf 96
  network 10.96.20.0 0.0.0.255 area 0
  network 10.96.30.0 0.0.0.255 area 0
  network 10.96.99.0 0.0.0.255 area 0
+ passive-interface Loopback0
+ passive-interface Vlan10
+ passive-interface Vlan20
+ passive-interface Vlan30
  exit
  
 ! --- H. SYNS WITH HUY'S VLAN999 UNUNSED TO PREVENT VLAN HOPPING
@@ -124,9 +131,13 @@ interface Port-channel 1
  switchport trunk encapsulation dot1q
  switchport mode trunk
  switchport trunk allowed vlan 10,20,30,99
+ switchport trunk native vlan 999
+ switchport nonegotiate
+ spanning-tree link-type point-to-point
 
 ! --- K. UPDATE USE-BIA TO USE REAL PHYSICAL MAC ADDR DUE TO BUG
 interface range Vlan10, Vlan20, Vlan30, Vlan99
+ arp timeout 300
  standby use-bia
 
 write memory
