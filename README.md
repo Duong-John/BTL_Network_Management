@@ -131,19 +131,21 @@ flowchart TD
 ```
 #### Chi tiết hơn về công việc từng thành viên:
 1. Dương: `SRV-ANSIBLE-96`
-- [ ] Kiểm tra 6 Switch (SSHv2, ip domain-name, arp timeout 300, sửa trùng privilege, Po1 native vlan 999). Trên 3 máy Server thì /etc/hosts + ~/.ssh/config trên 3 Server, 
-- [ ] Cài GUI + Chrome lên `SRV-ZABBIX-96`.
-- [ ] Cài môi trường Python venv (netmiko/napalm) + `Ansible` trên `SRV-ANSIBLE-96`.
-- [ ] Viết `backup_config_96.py` và `push_vlan_96.py`: có Header 4 thành viên, Safety Hostname Check (không chứa "96" gọi `sys.exit()` in đúng câu `"Lỗi: Thiết bị không thuộc sở hữu của Nhóm 96!"`), bọc `try...except, os.makedirs('/backups/Group_96/', exist_ok=True)`, lưu đúng mẫu `running-config_<Hostname>.cfg`, và gọi `save_config()` sau khi đẩy cấu hình.
-- [ ] Tách phạm vi: `backup_config_96.py` chạy đủ 8 thiết bị; `push_vlan_96.py` chỉ chạy trên 6 Switch (DSW1–2, ASW1–4).
+- [x] Kiểm tra 6 Switch (SSHv2, ip domain-name, arp timeout 300, sửa trùng privilege, Po1 native vlan 999). Trên 3 máy Server thì /etc/hosts + ~/.ssh/config trên 3 Server, 
+- [x] Cài GUI + Chrome lên `SRV-ZABBIX-96`.
+- [x] Cài môi trường Python venv (netmiko/napalm) + `Ansible` trên `SRV-ANSIBLE-96`.
+- [x] Viết `backup_config_96.py` và `push_vlan_96.py`: có Header 4 thành viên, Safety Hostname Check (không chứa "96" gọi `sys.exit()` in đúng câu `"Lỗi: Thiết bị không thuộc sở hữu của Nhóm 96!"`), bọc `try...except, os.makedirs('/backups/Group_96/', exist_ok=True)`, lưu đúng mẫu `running-config_<Hostname>.cfg`, và gọi `save_config()` sau khi đẩy cấu hình.
+- [x] Tách phạm vi: `backup_config_96.py` chạy đủ 8 thiết bị; `push_vlan_96.py` chỉ chạy trên 6 Switch (DSW1–2, ASW1–4).
 - [ ] Viết Ansible Playbooks (.yml, đủ Header 4 thành viên): hỗ trợ đẩy cấu hình nền (SNMPv3/NetFlow nếu cần), tạo VLAN hàng loạt và đổi password hàng loạt.
 
 Sản phẩm:
 - [ ] Thư mục script Python & Playbook .yml.
-- [ ] Ảnh/log chạy backup thành công 8 file trong /backups/Group_96/.
-- [ ] Ảnh/log negative test chứng minh dừng khi sai Hostname.
+- [x] Ảnh/log chạy backup thành công 8 file trong /backups/Group_96/.
+- [x] Ảnh/log negative test chứng minh dừng khi sai Hostname.
 - [ ] Ảnh/log đẩy VLAN & đổi mật khẩu hàng loạt thành công.
 - [ ] Nháp mục NetDevOps cho Báo cáo & Slide.
+
+> Note: Trình bày về bài test kiểm thử NetDevOps cho Backup và Push tại [Test NetDevOps]("Docs/Duong/ANSIBLE-NetDevOps-Test-Explain.md)"
 
 2. Huy: `SRV-ZABBIX-96`
 - [ ] Cài Zabbix Server + DB + Web trên `SRV-ZABBIX-96`.
