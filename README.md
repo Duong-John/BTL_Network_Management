@@ -145,7 +145,7 @@ Sản phẩm:
 - [ ] Ảnh/log đẩy VLAN & đổi mật khẩu hàng loạt thành công.
 - [ ] Nháp mục NetDevOps cho Báo cáo & Slide.
 
-> Note: Trình bày về bài test kiểm thử NetDevOps cho Backup và Push tại [Test NetDevOps]("Docs/Duong/ANSIBLE-NetDevOps-Test-Explain.md)"
+> Note: Trình bày về bài test kiểm thử NetDevOps cho Backup và Push tại [Test NetDevOps](Docs/Duong/ANSIBLE-NetDevOps-Test-Explain.md)"
 
 2. Huy: `SRV-ZABBIX-96`
 - [ ] Cài Zabbix Server + DB + Web trên `SRV-ZABBIX-96`.
