@@ -53,7 +53,8 @@ python3 -m venv ~/netdevops_96/.venv
 source ~/netdevops_96/.venv/bin/activate
 
 pip install --upgrade pip
-pip install netmiko napalm paramiko ansible
+pip install netmiko napalm ansible
+pip install "paramiko<4.0"
 ansible-galaxy collection install cisco.ios ansible.netcommon
 
 # Run to check: python -c "import netmiko, napalm, paramiko; print('Python NetDevOps OK')" && ansible --version | head -n 3 && ansible-galaxy collection list | grep cisco.ios
