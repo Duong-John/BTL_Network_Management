@@ -3,11 +3,13 @@ Trong doanh nghiệp có hàng trăm thiết bị, việc quản trị thủ cô
 
 # Các file Script:
 1. **backup_config_96.py**: Kéo cấu hình về lưu trữ
+- Vị trí Script: [backup_config_96.py](../../Config_Log/Server/SRV-ANSIBLE-96/backup_config_96.py)
 - Chiều dữ liệu: Từ 8 thiết bị mạng → kéo về **SRV-ANSIBLE-96**
 - Hoạt động: Script tự động SSH vào cả 2 Router và 6 Switch, gõ show running-config, rồi lưu toàn bộ nội dung cấu hình đang chạy thành 8 file riêng biệt tại `/backups/Group_96/running-config_[Hostname].cfg`.   
 - Mục đích thực tế: Phục hồi sau thảm họa (Disaster Recovery). Nếu một con Switch chết phần cứng hoặc ai đó cấu hình sai làm sập mạng, bạn chỉ cần mở đúng file backup mới nhất để nạp lại toàn bộ cấu hình gốc. 
 
 2. **push_vlan_96.py**: Đẩy cấu hình mới xuống
+- Vị trí Script: [backup_config_96.py](../../Config_Log/Server/SRV-ANSIBLE-96/push_vlan_96.py)
 - Chiều dữ liệu: Từ `SRV-ANSIBLE-96` → đẩy xuống 6 Switch (`DSW1-96`, `DSW2-96`, `ASW1-96` đến`ASW4-96`).
 - Hoạt động: Script tự động SSH vào từng Switch, vào chế độ cấu hình, **tạo mới VLAN 40 (GUEST_WIFI_96)**, lưu vào bộ nhớ NVRAM (write memory), rồi tự chạy *show vlan brief* để xác nhận VLAN đã tồn tại.   
 - Mục đích thực tế: Triển khai thay đổi hàng loạt (Mass Deployment) chỉ bằng 1 câu lệnh duy nhất, đảm bảo 6 Switch có tên và ID VLAN đồng nhất 100%.
