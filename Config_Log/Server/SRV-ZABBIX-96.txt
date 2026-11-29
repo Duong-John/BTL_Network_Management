@@ -59,6 +59,60 @@ ls -l /etc/netplan/
 # After all of this from CAI DAT GIAO DIEN CHO VM BANG XFCE và LightDM, you will turn of the VM
 # Change console type from telnet to vnc and turn it on
 
+# --- CAI DAT Zabbix 7.0 LTS VA CAC PACKAGE KHAC ---
+cd /tmp
+wget https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu22.04_all.deb
+sudo dpkg -i zabbix-release_latest_7.0+ubuntu22.04_all.deb
+rm -f zabbix-release_latest_7.0+ubuntu22.04_all.deb
+sudo apt update
+sudo apt install -y mysql-server zabbix-server-mysql zabbix-frontend-php zabbix-apache-conf zabbix-sql-scripts zabbix-agent snmp
+
+# --- TAO CSDL MYSQL CHO ZABBIX ---
+sudo mysql -uroot << 'EOF'
+CREATE DATABASE zabbix CHARACTER SET utf8mb4 COLLATE utf8mb4_bin;
+CREATE USER 'zabbix'@'localhost' IDENTIFIED BY 'Pass_96@CO3151';
+GRANT ALL PRIVILEGES ON zabbix.* TO 'zabbix'@'localhost';
+SET GLOBAL log_bin_trust_function_creators = 1;
+FLUSH PRIVILEGES;
+EOF
+# Check: You can run sudo mysql -uroot -e "SHOW DATABASES LIKE 'zabbix';" and the table should be zabbix
+
+# --- NAP CAU TRUC BANG SCHEMA BAN DAU VA KHOI TAO BIEN HAM ---
+zcat /usr/share/zabbix-sql-scripts/mysql/server.sql.gz | mysql --default-character-set=utf8mb4 -uzabbix -p'Pass_96@CO3151' zabbix
+sudo mysql -uroot -e "SET GLOBAL log_bin_trust_function_creators = 0;"
+# This command may take about 1 - 2 hour to complete with vCPU 4 and RAM 4096MB
+
+# --- CAU HINH MAT KHAU DB CHO Zabbix Server VA Locale
+sudo sed -i 's/^# DBPassword=/DBPassword=Pass_96@CO3151/' /etc/zabbix/zabbix_server.conf
+sudo locale-gen en_US.UTF-8
+# Run: sudo grep "^DBPassword=" /etc/zabbix/zabbix_server.conf
+# The password should appear: DBPassword=Pass_96@CO3151
+
+sudo systemctl restart zabbix-server zabbix-agent apache2
+sudo systemctl enable zabbix-server zabbix-agent apache2 mysql
+
+systemctl is-active zabbix-server zabbix-agent apache2 mysql
+# All should be active
+
+# Ater that, go to Google Chrome and http://10.96.30.10/zabbix
+# Database host = localhost
+# Database name = zabbix
+# User = zabbix
+# Password = Pass_96@CO3151
+
+# Choose Next
+# Server Nam: SRV-ZABBIX-96
+# Default time zone: (UTC+07:00) Asia/Ho_Chi_Minh
+
+# Choose Next and Finish
+
+# --- DANG NHAP VAO ZABBIX ---
+# Go to http://10.96.30.10/zabbix
+# Username: Admin
+# Password: zabbix
+
+
+
 
 
 
