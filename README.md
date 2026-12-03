@@ -148,11 +148,11 @@ Sản phẩm:
 > Note: Trình bày về bài test kiểm thử NetDevOps cho Backup và Push tại [Test NetDevOps](Docs/Duong/ANSIBLE-NetDevOps-Test-Explain.md)"
 
 2. Huy: `SRV-ZABBIX-96`
-- [ ] Cài Zabbix Server + DB + Web trên `SRV-ZABBIX-96`.
-- [ ] Cấu hình SNMPv3 authPriv (snmp_user_96, auth sha, priv aes 128) và SNMP Traps trên cả 8 thiết bị Cisco (AI suggest maybe phối hợp với Dương đẩy bằng Ansible cho nhanh).
-- [ ] Dựng NMS_Dashboard_Group_96 theo Zero-Event Principle: chia rõ 3 khối CPU (%), RAM (%), Interface Bandwidth (In/Out bps), màu trung tính khi bình thường.
-- [ ] Tạo Trigger áp dụng Hysteresis (Problem + Recovery expression) và chống bão cảnh báo (Single event / Time window).
-- [ ] Tích hợp Telegram Bot / Email nhận cảnh báo tự động cho cả sự cố Link Down và vượt ngưỡng Bandwidth (phối hợp bài test tải với Nghĩa).
+- [X] Cài Zabbix Server + DB + Web trên `SRV-ZABBIX-96`.
+- [X] Cấu hình SNMPv3 authPriv (snmp_user_96, auth sha, priv aes 128) và SNMP Traps trên cả 8 thiết bị Cisco (AI suggest maybe phối hợp với Dương đẩy bằng Ansible cho nhanh) - Đã thực hiện cấu hình bằng tay trên 8 thiết bị.
+- [X] Dựng NMS_Dashboard_Group_96 theo Zero-Event Principle: chia rõ 3 khối CPU (%), RAM (%), Interface Bandwidth (In/Out bps), màu trung tính khi bình thường.
+- [X] Tạo Trigger áp dụng Hysteresis (Problem + Recovery expression) và chống bão cảnh báo (Single event / Time window).
+- [ ] Tích hợp Telegram Bot / Email nhận cảnh báo tự động cho cả sự cố Link Down và vượt ngưỡng Bandwidth (phối hợp bài test tải với Nghĩa). - Đã tích hợp Telegram Bot.
 
 Sản phẩm:
 - [ ] File dump DB / cấu hình xuất từ Zabbix Server.
