@@ -175,9 +175,9 @@ Sản phẩm:
 - [ ] Nháp mục NetFlow + phần Slide hỗ trợ Kiên.
 
 4. Kiên: `SRV-RADIUS-99` (10.96.30.20) + Tích hợp Báo cáo & Video Demo
-- [ ] Cài FreeRADIUS trên `SRV-RADIUS-96`: cấu hình tài khoản admin_96 (priv-lvl=15), thêm 1 tài khoản hạn chế quyền (vd operator_96, priv-lvl=1), cấu hình clients.conf cho dải thiết bị mạng, bật radacct detail log.
-- [ ] Cài thêm tac_plus (nhẹ) trên cùng máy để demo CLI Command Authorization & Command Accounting (hoặc chứng minh phân quyền mức priv-lvl qua FreeRADIUS + lệnh qua TACACS+).
-- [ ] Test thí điểm `aaa new-model` trên duy nhất `ASW4-96` (luôn có fallback group radius local và giữ 1 phiên Console đặc quyền).
+- [X] Cài FreeRADIUS trên `SRV-RADIUS-96`: cấu hình tài khoản admin_96 (priv-lvl=15), thêm 1 tài khoản hạn chế quyền (vd operator_96, priv-lvl=1), cấu hình clients.conf cho dải thiết bị mạng, bật radacct detail log.
+- [X] Cài thêm tac_plus (nhẹ) trên cùng máy để demo CLI Command Authorization & Command Accounting (hoặc chứng minh phân quyền mức priv-lvl qua FreeRADIUS + lệnh qua TACACS+).
+- [X] Test thí điểm `aaa new-model` trên duy nhất `ASW4-96` (luôn có fallback group radius local và giữ 1 phiên Console đặc quyền).
 - [ ] Triển khai AAA và ACL bảo vệ VTY/Server Farm lên đủ 8 thiết bị (bắt buộc mở dải 10.96.30.0/24 và 10.96.99.0/24 cho SSH, SNMP, NetFlow, RADIUS).
 - [ ] Tổng hợp Báo cáo (BTL2_BaoCao_Nhom96.pdf), hoàn thiện Slide cùng Nghĩa, chủ trì quay & dựng Video Demo 3–5 phút (BTL2_Demo_Nhom96.mp4).
 
