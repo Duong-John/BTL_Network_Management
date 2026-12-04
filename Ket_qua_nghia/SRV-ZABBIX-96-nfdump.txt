@@ -1,0 +1,22 @@
+osboxes@SRV-ZABBIX-96:~$ sudo nfdump -R /var/cache/nfdump -I
+Ident: none
+Flows: 602
+Flows_tcp: 296
+Flows_udp: 261
+Flows_icmp: 17
+Flows_other: 28
+Packets: 9687
+Packets_tcp: 4911
+Packets_udp: 4529
+Packets_icmp: 51
+Packets_other: 196
+Bytes: 3772596
+Bytes_tcp: 546787
+Bytes_udp: 3205845
+Bytes_icmp: 4284
+Bytes_other: 15680
+First: 1796395500
+Last: 1796396400
+msec_first: 0
+msec_last: 0
+Sequence failures: 0
