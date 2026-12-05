@@ -1,0 +1,66 @@
+WAN-R1-96#show running-config | section flow
+flow record NETFLOW_REC_96
+ description 5-Tuple Traffic Analysis Nhom 96
+ match ipv4 protocol
+ match ipv4 source address
+ match ipv4 destination address
+ match transport source-port
+ match transport destination-port
+ collect counter bytes
+ collect counter packets
+ collect interface input
+ collect interface output
+flow exporter NETFLOW_EXP_96
+ description Export to NetFlow Collector Group 96
+ destination 10.96.30.10
+ source Loopback0
+ transport udp 2055
+flow monitor NETFLOW_MON_96
+ exporter NETFLOW_EXP_96
+ cache timeout active 60
+ record NETFLOW_REC_96
+ ip flow monitor NETFLOW_MON_96 input
+ ip flow monitor NETFLOW_MON_96 input
+ ip flow monitor NETFLOW_MON_96 input
+WAN-R1-96#show flow exporter NETFLOW_EXP_96
+Flow Exporter NETFLOW_EXP_96:
+  Description:              Export to NetFlow Collector Group 96
+  Export protocol:          NetFlow Version 9
+  Transport Configuration:
+    Destination IP address: 10.96.30.10
+    Source IP address:      10.96.254.1
+    Source Interface:       Loopback0
+    Transport Protocol:     UDP
+    Destination Port:       2055
+    Source Port:            57104
+    DSCP:                   0x0
+    TTL:                    255
+    Output Features:        Not Used
+
+WAN-R1-96#
+WAN-R1-96#show flow exporter NETFLOW_EXP_96 statistics
+Flow Exporter NETFLOW_EXP_96:
+  Packet send statistics (last cleared 00:24:46 ago):
+    Successfully sent:         672                   (87541 bytes)
+
+  Client send statistics:
+    Client: Flow Monitor NETFLOW_MON_96
+      Records added:           1797
+        - sent:                1797
+      Bytes added:             52113
+        - sent:                52113
+
+WAN-R1-96#
+WAN-R1-96#show flow exporter NETFLOW_EXP_96 statistics
+Flow Exporter NETFLOW_EXP_96:
+  Packet send statistics (last cleared 00:25:45 ago):
+    Successfully sent:         700                   (90679 bytes)
+
+  Client send statistics:
+    Client: Flow Monitor NETFLOW_MON_96
+      Records added:           1856
+        - sent:                1855
+      Bytes added:             53824
+        - sent:                53795
+
+WAN-R1-96#
