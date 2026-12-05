@@ -1,0 +1,64 @@
+---
+# ==============================================================================
+# MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS CD)
+# NHOM 96 (Hang so M = 96)
+# DANH SACH THANH VIEN:
+#   1. 2310596 - Nguyen Anh Duong (Nhom truong)
+#   2. 2311147 - Huynh Duc Huy
+#   3. 2312271 - Nguyen Trong Nghia
+#   4. 2311744 - Tran Trung Kien
+# MUC DICH: Post-deploy Smoke Test kiem tra 8/8 thiet bi, OSPF FULL va HSRP.
+# ==============================================================================
+
+- name: Play 1 - Kiem tra ket noi SSH & Hostname tren 8 thiet bi
+  hosts: all_network
+  gather_facts: no
+
+  tasks:
+    - name: Doc Hostname thuc te
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Xac nhan Hostname chua hang so nhom 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+
+- name: Play 2 - Kiem tra lang gieng OSPF FULL tren Router va DSW
+  hosts: wan_routers:dsw_switches
+  gather_facts: no
+
+  tasks:
+    - name: Lay trang thai OSPF neighbor
+      cisco.ios.ios_command:
+        commands:
+          - show ip ospf neighbor
+      register: ospf_out
+
+    - name: Xac nhan co lang gieng OSPF trang thai FULL
+      ansible.builtin.assert:
+        that:
+          - "'FULL/' in ospf_out.stdout[0]"
+        fail_msg: "CANH BAO: {{ inventory_hostname }} khong co OSPF neighbor FULL!"
+        success_msg: "OSPF tren {{ inventory_hostname }} on dinh (FULL)."
+
+- name: Play 3 - Kiem tra trang thai HSRP tren DSW1-96 va DSW2-96
+  hosts: dsw_switches
+  gather_facts: no
+
+  tasks:
+    - name: Lay trang thai HSRP brief
+      cisco.ios.ios_command:
+        commands:
+          - show standby brief
+      register: hsrp_out
+
+    - name: Xac nhan HSRP van hoat dong (Active hoac Standby)
+      ansible.builtin.assert:
+        that:
+          - "'Active' in hsrp_out.stdout[0] or 'Standby' in hsrp_out.stdout[0]"
+        fail_msg: "CANH BAO: HSRP tren {{ inventory_hostname }} bi gian doan!"
+        success_msg: "HSRP tren {{ inventory_hostname }} hoat dong binh thuong."

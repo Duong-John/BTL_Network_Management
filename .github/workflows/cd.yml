@@ -1,0 +1,108 @@
+name: NetDevOps CD - Dry-Run, Deploy & Smoke Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      playbook:
+        description: "Chon Playbook de thuc thi"
+        required: true
+        default: "push_vlan_96.yml"
+        type: choice
+        options:
+          - push_vlan_96.yml
+          - push_snmpv3_netflow_96.yml
+          - smoke_test_96.yml
+      dry_run:
+        description: "Chi chay thu (--check --diff), KHONG ghi cau hinh"
+        required: true
+        default: true
+        type: boolean
+  push:
+    branches: [main]
+    paths:
+      - "netdevops/ansible/**"
+
+concurrency:
+  group: netdevops-cd-gns3-96
+  cancel-in-progress: false
+
+jobs:
+  deploy-to-gns3:
+    name: Deploy to GNS3 Lab (SRV-ANSIBLE-96)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (vars.ENABLE_AUTO_CD == 'true' &&
+      !contains(github.event.head_commit.message, '[skip cd]'))
+    runs-on: [self-hosted, linux, x64, gns3-ansible-96]
+    environment: gns3-lab
+
+    steps:
+      - name: 1. Check local MAINTENANCE_FREEZE kill-switch
+        id: guard
+        run: |
+          if [[ -f /home/osboxes/netdevops_96/.flags/MAINTENANCE_FREEZE ]]; then
+            echo "frozen=true" >> "$GITHUB_OUTPUT"
+            echo "[SKIP] Phat hien co bao tri MAINTENANCE_FREEZE. Tam dung CD."
+          else
+            echo "frozen=false" >> "$GITHUB_OUTPUT"
+            echo "[OK] Khong co co bao tri. Tiep tuc quy trinh CD."
+          fi
+
+      - name: 2. Checkout netdevops/ (Sparse Checkout)
+        if: steps.guard.outputs.frozen != 'true'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: netdevops
+
+      - name: 3. Resolve target playbooks & Dry-Run mode
+        id: cfg
+        if: steps.guard.outputs.frozen != 'true'
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+            echo "playbooks=${{ inputs.playbook }}" >> "$GITHUB_OUTPUT"
+            echo "dry_run=${{ inputs.dry_run }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "playbooks=push_vlan_96.yml push_snmpv3_netflow_96.yml" >> "$GITHUB_OUTPUT"
+            echo "dry_run=${{ vars.CD_DRY_RUN || 'true' }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 4. Ansible Dry-Run (--check --diff)
+        if: >-
+          steps.guard.outputs.frozen != 'true' &&
+          steps.cfg.outputs.playbooks != 'smoke_test_96.yml'
+        working-directory: netdevops/ansible
+        run: |
+          for pb in ${{ steps.cfg.outputs.playbooks }}; do
+            echo "=== DRY-RUN: ${pb} ==="
+            /home/osboxes/netdevops_96/.venv/bin/ansible-playbook --check --diff "${pb}"
+          done
+
+      - name: 5. Ansible Deploy (Live Apply)
+        if: >-
+          steps.guard.outputs.frozen != 'true' &&
+          steps.cfg.outputs.dry_run != 'true' &&
+          steps.cfg.outputs.playbooks != 'smoke_test_96.yml'
+        working-directory: netdevops/ansible
+        run: |
+          for pb in ${{ steps.cfg.outputs.playbooks }}; do
+            echo "=== DEPLOY: ${pb} ==="
+            /home/osboxes/netdevops_96/.venv/bin/ansible-playbook "${pb}"
+          done
+
+      - name: 6. Post-Deploy Smoke Test (8 Devices, OSPF & HSRP)
+        if: >-
+          steps.guard.outputs.frozen != 'true' &&
+          (steps.cfg.outputs.dry_run != 'true' ||
+          steps.cfg.outputs.playbooks == 'smoke_test_96.yml')
+        working-directory: netdevops/ansible
+        run: |
+          /home/osboxes/netdevops_96/.venv/bin/ansible-playbook smoke_test_96.yml
+
+      - name: 7. Post-Deploy Auto-Snapshot to auto-backups
+        if: >-
+          steps.guard.outputs.frozen != 'true' &&
+          steps.cfg.outputs.dry_run != 'true' &&
+          steps.cfg.outputs.playbooks != 'smoke_test_96.yml'
+        run: |
+          /home/osboxes/netdevops_96/scripts/sync_backup_git_96.sh
