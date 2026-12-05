@@ -152,13 +152,13 @@ Sản phẩm:
 - [X] Cấu hình SNMPv3 authPriv (snmp_user_96, auth sha, priv aes 128) và SNMP Traps trên cả 8 thiết bị Cisco (AI suggest maybe phối hợp với Dương đẩy bằng Ansible cho nhanh) - Đã thực hiện cấu hình bằng tay trên 8 thiết bị.
 - [X] Dựng NMS_Dashboard_Group_96 theo Zero-Event Principle: chia rõ 3 khối CPU (%), RAM (%), Interface Bandwidth (In/Out bps), màu trung tính khi bình thường.
 - [X] Tạo Trigger áp dụng Hysteresis (Problem + Recovery expression) và chống bão cảnh báo (Single event / Time window).
-- [ ] Tích hợp Telegram Bot / Email nhận cảnh báo tự động cho cả sự cố Link Down và vượt ngưỡng Bandwidth (phối hợp bài test tải với Nghĩa). - Đã tích hợp Telegram Bot.
+- [X] Tích hợp Telegram Bot / Email nhận cảnh báo tự động cho cả sự cố Link Down và vượt ngưỡng Bandwidth (phối hợp bài test tải với Nghĩa). - Đã tích hợp Telegram Bot.
 
 Sản phẩm:
 - [ ] File dump DB / cấu hình xuất từ Zabbix Server.
-- [ ] Ảnh chụp NMS_Dashboard_Group_96
-- [ ] Bảng cấu hình SNMPv3, Traps, Triggers (có Hysteresis).
-- [ ] Ảnh tin nhắn cảnh báo Telegram/Email thực tế.
+- [X] Ảnh chụp NMS_Dashboard_Group_96
+- [X] Bảng cấu hình SNMPv3, Traps, Triggers (có Hysteresis).
+- [X] Ảnh tin nhắn cảnh báo Telegram/Email thực tế.
 - [ ] Nháp mục NMS cho Báo cáo & Slide.
 
 3. Nghĩa: NetFlow Collector (cài chung trên `SRV-ZABBIX-96`, thống nhất port với Huy) + Node phát tải

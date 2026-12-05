@@ -1,0 +1,3 @@
+Trên ASW1 tắt cổng E2/0 nối với PC
+	Thời gian tắt cổng 1:30:02 PM. Tin nhắn qua telegram bot và dashboard zabbix hiển thị lúc 13:30:44
+	Thời gian mở lại cổng 1:33:30 PM. Tin nhắn qua telegram bot 13:34:44, sự cố biến mất khỏi bảng network problem.
