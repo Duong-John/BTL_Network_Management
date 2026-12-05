@@ -1,0 +1,59 @@
+name: NetDevOps CI - Lint, Policy & Secret Scan
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "feat/**"]
+
+jobs:
+  policy-and-secret-scan:
+    name: Policy BTL2 & Telegram Token Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run BTL2 Policy & Secret Scanner
+        run: python3 netdevops/ci/ci_policy_check.py
+
+  lint-and-syntax:
+    name: Python, YAML & Ansible Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install CI linters & Ansible Core
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8 yamllint ansible-core
+          ansible-galaxy collection install cisco.ios ansible.netcommon
+
+      - name: Python Compile & Flake8 Check
+        run: |
+          python -m py_compile netdevops/scripts/*.py netdevops/ci/*.py
+          flake8 --max-line-length=120 --ignore=E241,W503 netdevops/scripts/ netdevops/ci/
+
+      - name: YAML Lint Check (Playbooks & Workflows)
+        run: yamllint netdevops/ansible/ .github/workflows/
+
+      - name: Ansible Playbook Syntax Check
+        working-directory: netdevops/ansible
+        env:
+          ANSIBLE_STDOUT_CALLBACK: default
+        run: |
+          for pb in *.yml; do
+            echo "Checking syntax: $pb"
+            ansible-playbook --syntax-check "$pb"
+          done

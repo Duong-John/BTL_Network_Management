@@ -1,0 +1,50 @@
+---
+# ==============================================================================
+# MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS)
+# NHOM 96 (Hang so M = 96)
+# DANH SACH THANH VIEN:
+#   1. 2310596 - Nguyen Anh Duong (Nhom truong)
+#   2. 2311147 - Huynh Duc Huy
+#   3. 2312271 - Nguyen Trong Nghia
+#   4. 2311744 - Tran Trung Kien
+# MUC DICH: Playbook Ansible day VLAN moi hang loat xuong 6 Switch (DSW1-2, ASW1-4)
+# ==============================================================================
+
+- name: Day cau hinh VLAN hang loat tren 6 Switch Nhom 96
+  hosts: switches
+  gather_facts: no
+  vars:
+    vlan_id: 50
+    vlan_name: IOT_LAB_96
+
+  tasks:
+    - name: Doc Hostname thuc te cua thiet bi
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Kiem tra an toan Hostname phai chua chuoi 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+        success_msg: "Xac nhan Hostname hop le: {{ hostname_out.stdout[0] }}"
+
+    - name: Tao VLAN {{ vlan_id }} ({{ vlan_name }}) va luu startup-config
+      cisco.ios.ios_config:
+        parents:
+          - "vlan {{ vlan_id }}"
+        lines:
+          - "name {{ vlan_name }}"
+        save_when: modified
+
+    - name: Xac minh VLAN {{ vlan_id }} da ton tai tren Switch
+      cisco.ios.ios_command:
+        commands:
+          - "show vlan brief | include ^{{ vlan_id }} "
+      register: vlan_verify
+
+    - name: Hien thi ket qua kiem tra VLAN
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }} -> {{ vlan_verify.stdout[0] }}"
