@@ -162,28 +162,28 @@ Sản phẩm:
 - [ ] Nháp mục NMS cho Báo cáo & Slide.
 
 3. Nghĩa: NetFlow Collector (cài chung trên `SRV-ZABBIX-96`, thống nhất port với Huy) + Node phát tải
-- [ ] Cài NetFlow Collector (nfdump/nfsen hoặc ntopng) lắng nghe UDP 2055/9996 trên `SRV-ZABBIX-96`.
-- [ ] Chỉ bật Flexible NetFlow / NetFlow v9 trên các cổng Uplink/Gateway biên trọng yếu của `WAN-R1-96`, `WAN-R2-96` (và kiểm tra SVI trên DSW1/2 nếu IOU hỗ trợ; không bật trên ASW1–4).
-- [ ] Triển khai 1 node Linux nhẹ (có thể là Ubuntu) thay tạm VPCS hoặc tận dụng Server Farm để sinh tải thực tế (iperf3, curl, truyền file SCP/HTTP). (Cái này là vì VPCS của GNS3 ko có lệnh iperf3, curl nếu tui nhớ không nhầm).
-- [ ] Phối hợp với Huy thực hiện bài Drill-Down: sinh tải gây vượt ngưỡng trên Zabbix -> mở NetFlow chỉ mặt Top Talkers & 5-Tuple.
+- [X] Cài NetFlow Collector (nfdump/nfsen hoặc ntopng) lắng nghe UDP 2055/9996 trên `SRV-ZABBIX-96`.
+- [X] Chỉ bật Flexible NetFlow / NetFlow v9 trên các cổng Uplink/Gateway biên trọng yếu của `WAN-R1-96`, `WAN-R2-96` (và kiểm tra SVI trên DSW1/2 nếu IOU hỗ trợ; không bật trên ASW1–4).
+- [X] Triển khai 1 node Linux nhẹ (có thể là Ubuntu) thay tạm VPCS hoặc tận dụng Server Farm để sinh tải thực tế (iperf3, curl, truyền file SCP/HTTP). (Cái này là vì VPCS của GNS3 ko có lệnh iperf3, curl nếu tui nhớ không nhầm).
+- [X] Phối hợp với Huy thực hiện bài Drill-Down: sinh tải gây vượt ngưỡng trên Zabbix -> mở NetFlow chỉ mặt Top Talkers & 5-Tuple.
 - [ ] Backup với Kiên: Hỗ trợ dựng Slide BTL2 và biên tập hình ảnh kỹ thuật.
 
 Sản phẩm:
-- [ ] File cấu hình NetFlow Exporter trên Router/DSW & Collector.
-- [ ] Ảnh biểu đồ phân tích băng thông theo ứng dụng (5-Tuple) và bảng Top Talkers.
-- [ ] Ảnh chuỗi minh họa Drill-Down (từ Zabbix -> NetFlow).
+- [X] File cấu hình NetFlow Exporter trên Router/DSW & Collector.
+- [X] Ảnh biểu đồ phân tích băng thông theo ứng dụng (5-Tuple) và bảng Top Talkers.
+- [X] Ảnh chuỗi minh họa Drill-Down (từ Zabbix -> NetFlow).
 - [ ] Nháp mục NetFlow + phần Slide hỗ trợ Kiên.
 
 4. Kiên: `SRV-RADIUS-99` (10.96.30.20) + Tích hợp Báo cáo & Video Demo
 - [X] Cài FreeRADIUS trên `SRV-RADIUS-96`: cấu hình tài khoản admin_96 (priv-lvl=15), thêm 1 tài khoản hạn chế quyền (vd operator_96, priv-lvl=1), cấu hình clients.conf cho dải thiết bị mạng, bật radacct detail log.
 - [X] Cài thêm tac_plus (nhẹ) trên cùng máy để demo CLI Command Authorization & Command Accounting (hoặc chứng minh phân quyền mức priv-lvl qua FreeRADIUS + lệnh qua TACACS+).
 - [X] Test thí điểm `aaa new-model` trên duy nhất `ASW4-96` (luôn có fallback group radius local và giữ 1 phiên Console đặc quyền).
-- [ ] Triển khai AAA và ACL bảo vệ VTY/Server Farm lên đủ 8 thiết bị (bắt buộc mở dải 10.96.30.0/24 và 10.96.99.0/24 cho SSH, SNMP, NetFlow, RADIUS).
+- [X] Triển khai AAA và ACL bảo vệ VTY/Server Farm lên đủ 8 thiết bị (bắt buộc mở dải 10.96.30.0/24 và 10.96.99.0/24 cho SSH, SNMP, NetFlow, RADIUS).
 - [ ] Tổng hợp Báo cáo (BTL2_BaoCao_Nhom96.pdf), hoàn thiện Slide cùng Nghĩa, chủ trì quay & dựng Video Demo 3–5 phút (BTL2_Demo_Nhom96.mp4).
 
 Sản phẩm:
-- [ ] File cấu hình xuất từ FreeRADIUS (users, clients.conf, tac_plus.conf).
-- [ ] Ảnh chứng minh đủ 3 trụ cột AAA: đăng nhập admin_96, bị từ chối lệnh khi dùng user quyền thấp, và nội dung log `/var/log/freeradius/radacct/.../detail`
+- [X] File cấu hình xuất từ FreeRADIUS (users, clients.conf, tac_plus.conf).
+- [X] Ảnh chứng minh đủ 3 trụ cột AAA: đăng nhập admin_96, bị từ chối lệnh khi dùng user quyền thấp, và nội dung log `/var/log/freeradius/radacct/.../detail`
 - [ ] Bộ nộp cuối BTL2_Nhom96.zip hoàn chỉnh (.gns3, /Source_and_Scripts/, PDF, PPTX, MP4).
 
 
