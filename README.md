@@ -136,14 +136,15 @@ flowchart TD
 - [x] Cài môi trường Python venv (netmiko/napalm) + `Ansible` trên `SRV-ANSIBLE-96`.
 - [x] Viết `backup_config_96.py` và `push_vlan_96.py`: có Header 4 thành viên, Safety Hostname Check (không chứa "96" gọi `sys.exit()` in đúng câu `"Lỗi: Thiết bị không thuộc sở hữu của Nhóm 96!"`), bọc `try...except, os.makedirs('/backups/Group_96/', exist_ok=True)`, lưu đúng mẫu `running-config_<Hostname>.cfg`, và gọi `save_config()` sau khi đẩy cấu hình.
 - [x] Tách phạm vi: `backup_config_96.py` chạy đủ 8 thiết bị; `push_vlan_96.py` chỉ chạy trên 6 Switch (DSW1–2, ASW1–4).
-- [ ] Viết Ansible Playbooks (.yml, đủ Header 4 thành viên): hỗ trợ đẩy cấu hình nền (SNMPv3/NetFlow nếu cần), tạo VLAN hàng loạt và đổi password hàng loạt.
+- [x] Viết Ansible Playbooks (.yml, đủ Header 4 thành viên): hỗ trợ đẩy cấu hình nền (SNMPv3/NetFlow nếu cần), tạo VLAN hàng loạt và đổi password hàng loạt.
+- [x] CI/CD, Crontab tự động kéo cấu hình mỗi 30 phút và push lên `auto-backups` khi có khác biệt
 
 Sản phẩm:
-- [ ] Thư mục script Python & Playbook .yml.
+- [x] Thư mục script Python & Playbook .yml.
 - [x] Ảnh/log chạy backup thành công 8 file trong /backups/Group_96/.
 - [x] Ảnh/log negative test chứng minh dừng khi sai Hostname.
-- [ ] Ảnh/log đẩy VLAN & đổi mật khẩu hàng loạt thành công.
-- [ ] Nháp mục NetDevOps cho Báo cáo & Slide.
+- [x] Ảnh/log đẩy VLAN & đổi mật khẩu hàng loạt thành công.
+- [x] Nháp mục NetDevOps cho Báo cáo & Slide.
 
 > Note: Trình bày về bài test kiểm thử NetDevOps cho Backup và Push tại [Test NetDevOps](Docs/Duong/ANSIBLE-NetDevOps-Test-Explain.md)"
 
