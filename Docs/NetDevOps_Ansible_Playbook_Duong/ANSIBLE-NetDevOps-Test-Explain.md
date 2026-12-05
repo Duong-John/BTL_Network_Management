@@ -1,6 +1,21 @@
 # Giải tích về các Script và Testing cho NetDevOps:
 Trong doanh nghiệp có hàng trăm thiết bị, việc quản trị thủ công sẽ gây lệch cấu hình (configuration drift) và tốn hàng giờ khi cần đổi mật khẩu hay tạo VLAN mới. **Ansible** và **Python (Netmiko/NAPALM)** giải quyết triệt để bài toán này bằng cách biến việc cấu hình mạng thành mã nguồn chạy tự động, đồng bộ và lặp lại chính xác.
 
+```text
+~/netdevops_96/
+├── .venv/                             # Môi trường ảo Python (netmiko, napalm, paramiko<4.0, ansible)
+├── ansible/
+│   ├── ansible.cfg                    # Cấu hình hành vi cục bộ của Ansible
+│   ├── inventory.ini                  # Danh bạ 8 thiết bị mạng & phân nhóm logic
+│   ├── push_vlan_96.yml               # Playbook 1: Tạo VLAN 50 hàng loạt (6 Switch)
+│   ├── push_snmpv3_netflow_96.yml     # Playbook 2: Đẩy SNMPv3 (8 thiết bị) & NetFlow v9 (2 Router)
+│   └── change_password_96.yml         # Playbook 3: Cập nhật mật khẩu quản trị hàng loạt (8 thiết bị)
+├── scripts/
+│   ├── backup_config_96.py            # Script Python sao lưu cấu hình 8 thiết bị
+│   └── push_vlan_96.py                # Script Python đẩy VLAN 40 lên 6 Switch
+└── logs/                              # Thư mục lưu toàn bộ Output Log kiểm thử
+```
+
 # Các file Script:
 1. **backup_config_96.py**: Kéo cấu hình về lưu trữ
 - Vị trí Script: [backup_config_96.py](../../Config_Log/Server/SRV-ANSIBLE-96/NetDevOps/backup_config_96.py)
@@ -61,3 +76,11 @@ echo "Exit code: ${PIPESTATUS[0]}"
 
 - Kết quả:
 ![Switch 4 Error](../../Images/Duong/ASW4-TEST-Error.png)
+
+# Crontab tự động lưu file cấu hình
+Chạy cron cho `backup_config_96.py` (chốt chặt chữ "định kỳ" trong mục 4.3 đề bài):
+Thiết lập cron job tự động chạy script sao lưu vào 02:00 sáng mỗi ngày bằng đúng Python trong .venv:
+```
+(crontab -l 2>/dev/null; echo "0 2 * * * /home/osboxes/netdevops_96/.venv/bin/python /home/osboxes/netdevops_96/scripts/backup_config_96.py >> /home/osboxes/netdevops_96/logs/cron_backup_96.log 2>&1") | crontab -
+crontab -l
+```
