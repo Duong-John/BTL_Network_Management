@@ -1,0 +1,183 @@
+---
+# ==============================================================================
+# MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS)
+# NHOM 96 (Hang so M = 96)
+# DANH SACH THANH VIEN:
+#   1. 2310596 - Nguyen Anh Duong (Nhom truong)
+#   2. 2311147 - Huynh Duc Huy
+#   3. 2312271 - Nguyen Trong Nghia
+#   4. 2311744 - Tran Trung Kien
+# MUC DICH:
+#   - Tag [audit]       : Kiem tra doi chieu SNMPv3 (Engine ID, User) & NetFlow (chi doc)
+#   - Tag [snmpv3_sync] : Dong bo cau hinh SNMPv3 khop 100% tai lieu NMS cua Huy
+#   - Tag [netflow_fix] : Bo sung timestamp sys-uptime first/last sua loi 1970-01-01
+# ==============================================================================
+
+- name: Play 1 - Kiem tra doi chieu SNMPv3 & Engine ID (Chi doc - An toan)
+  hosts: all_network
+  gather_facts: no
+  tags: [audit]
+
+  tasks:
+    - name: Doc Hostname thuc te
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Kiem tra an toan Hostname chua chuoi 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+
+    - name: Kiem tra SNMP Engine ID va SNMPv3 User thuc te
+      cisco.ios.ios_command:
+        commands:
+          - show snmp engineID
+          - show snmp user
+      register: snmp_audit
+
+    - name: In ket qua doi chieu (So sanh voi snmp_engine_id ky vong)
+      ansible.builtin.debug:
+        msg:
+          - "Expected Engine ID (Huy): {{ snmp_engine_id }}"
+          - "Actual Engine ID: {{ snmp_audit.stdout_lines[0] }}"
+          - "Actual SNMP User: {{ snmp_audit.stdout_lines[1] }}"
+
+- name: Play 2 - Dong bo cau hinh SNMPv3 authPriv theo chuan NMS cua Huy
+  hosts: all_network
+  gather_facts: no
+  tags: [snmpv3_sync, never]
+  vars:
+    snmp_user: snmp_user_96
+    snmp_group: SNMP-GROUP-96
+    snmp_view: SNMP-VIEW-96
+    snmp_acl: ACL-NMS-96
+
+  tasks:
+    - name: Bat buoc truyen mat khau SNMPv3 khop voi Zabbix cua Huy qua -e
+      ansible.builtin.assert:
+        that:
+          - snmp_auth_pass is defined
+          - snmp_priv_pass is defined
+        fail_msg: "Phai truyen -e 'snmp_auth_pass=... snmp_priv_pass=...' khop voi Zabbix cua Huy de tranh ghi de sai!"
+
+    - name: Doc va kiem tra an toan Hostname chua chuoi 96
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Xac nhan quyen so huu Nhom 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+
+    - name: Cau hinh ACL-NMS-96, View, Group, Engine ID va Traps theo tai lieu Huy
+      cisco.ios.ios_config:
+        lines:
+          - "ip access-list standard {{ snmp_acl }}"
+          - " permit host {{ zabbix_server_ip }}"
+          - "snmp-server engineID local {{ snmp_engine_id }}"
+          - "snmp-server view {{ snmp_view }} iso included"
+          - "snmp-server group {{ snmp_group }} v3 priv read {{ snmp_view }} access {{ snmp_acl }}"
+          - "snmp-server user {{ snmp_user }} {{ snmp_group }} v3 auth sha {{ snmp_auth_pass }} priv aes 128 {{ snmp_priv_pass }}"
+          - "snmp-server trap-source {{ snmp_source_intf }}"
+          - "snmp-server enable traps snmp linkdown linkup coldstart warmstart"
+          - "snmp-server host {{ zabbix_server_ip }} traps version 3 priv {{ snmp_user }}"
+          - "snmp-server location Group96-Enterprise-Lab"
+          - "snmp-server contact Group96-NMS"
+          - "snmp ifmib ifindex persist"
+        save_when: modified
+
+- name: Play 3 - Va loi thieu Timestamp cho Flexible NetFlow v9 (WAN-R1/R2)
+  hosts: wan_routers
+  gather_facts: no
+  tags: [netflow_fix]
+  vars:
+    netflow_collector_ip: 10.96.30.10
+    netflow_collector_port: 2055
+    netflow_interfaces:
+      - GigabitEthernet0/0
+      - GigabitEthernet0/1
+      - GigabitEthernet0/2
+
+  tasks:
+    - name: Doc Hostname thuc te
+      cisco.ios.ios_command:
+        commands:
+          - show running-config | include ^hostname
+      register: hostname_out
+
+    - name: Kiem tra an toan Hostname chua chuoi 96
+      ansible.builtin.assert:
+        that:
+          - "group_id | string in hostname_out.stdout[0]"
+        fail_msg: "Lỗi: Thiết bị không thuộc sở hữu của Nhóm {{ group_id }}!"
+
+    - name: Buoc 1 - Go tam Flow Monitor khoi 3 cong bien de cho phep sua Record
+      cisco.ios.ios_config:
+        parents:
+          - "interface {{ item }}"
+        lines:
+          - no ip flow monitor NETFLOW_MON_96 input
+        match: none
+      loop: "{{ netflow_interfaces }}"
+
+    - name: Buoc 2 - Go tam Record khoi Flow Monitor
+      cisco.ios.ios_config:
+        parents:
+          - flow monitor NETFLOW_MON_96
+        lines:
+          - no record NETFLOW_REC_96
+        match: none
+
+    - name: Buoc 3 - Bo sung truong timestamp sys-uptime first/last va tcp flags vao Record
+      cisco.ios.ios_config:
+        parents:
+          - flow record NETFLOW_REC_96
+        lines:
+          - description 5-Tuple Traffic Analysis Nhom 96 (with Timestamps)
+          - match ipv4 protocol
+          - match ipv4 source address
+          - match ipv4 destination address
+          - match transport source-port
+          - match transport destination-port
+          - collect counter bytes
+          - collect counter packets
+          - collect interface input
+          - collect interface output
+          - collect timestamp sys-uptime first
+          - collect timestamp sys-uptime last
+          - collect transport tcp flags
+
+    - name: Buoc 4 - Gan lai Record & Exporter vao Flow Monitor
+      cisco.ios.ios_config:
+        parents:
+          - flow monitor NETFLOW_MON_96
+        lines:
+          - exporter NETFLOW_EXP_96
+          - record NETFLOW_REC_96
+          - cache timeout active 60
+          - cache timeout inactive 15
+
+    - name: Buoc 5 - Ap lai Flow Monitor chieu input len 3 cong bien va luu NVRAM
+      cisco.ios.ios_config:
+        parents:
+          - "interface {{ item }}"
+        lines:
+          - ip flow monitor NETFLOW_MON_96 input
+        save_when: modified
+      loop: "{{ netflow_interfaces }}"
+
+    - name: Xac minh Flow Record da co du truong timestamp
+      cisco.ios.ios_command:
+        commands:
+          - show flow record NETFLOW_REC_96
+      register: nf_rec_verify
+
+    - name: Hien thi cau hinh Flow Record sau khi va
+      ansible.builtin.debug:
+        msg: "{{ nf_rec_verify.stdout_lines[0] }}"
