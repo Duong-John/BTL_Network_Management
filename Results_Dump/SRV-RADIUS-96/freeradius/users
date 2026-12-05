@@ -1,0 +1,12 @@
+# File: /etc/freeradius/3.0/mods-config/files/authorize  (/etc/freeradius/3.0/users la symlink toi file nay)
+# Server: SRV-RADIUS-96 (10.96.30.20) - FreeRADIUS 3.0 - Nhom 96
+# Phan cua Nhom 96 nam o DAU file (FreeRADIUS dung o dong khop dau tien); phan sau la noi dung mac dinh cua goi.
+
+# ===== NHOM 96 - Tai khoan quan tri thiet bi =====
+admin_96    Cleartext-Password := "Pass_96@CO3151"
+            Service-Type = NAS-Prompt-User,
+            Cisco-AVPair = "shell:priv-lvl=15"
+
+operator_96 Cleartext-Password := "Oper_96@CO3151"
+            Service-Type = NAS-Prompt-User,
+            Cisco-AVPair = "shell:priv-lvl=1"
