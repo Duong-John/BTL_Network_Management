@@ -24,6 +24,81 @@ Triển khai NMS giám sát tập trung, Bảo mật AAA và Tự động hóa N
 - **SRV-RADIUS-96**: Phụ trách Bảo mật (AAA). Đóng vai trò bảo vệ: kiểm soát ai được đăng nhập vào thiết bị (Authentication), được gõ lệnh gì (Authorization) và ghi nhật ký thao tác (Accounting).
 
 - **SRV-ANSIBLE-96**: Tự động hóa (NetDevOps). Đóng vai trò tự động hóa: thay vì kỹ sư phải SSH thủ công vào từng Router/Switch để copy-paste lệnh (dễ gõ nhầm, mất thời gian), máy chủ này dùng Python và Ansible điều khiển hàng loạt thiết bị cùng lúc qua SSH.
+
+## Cấu trúc thư mục kho lưu trữ (`main`)
+
+```text
+├───.github
+│   └───workflows
+├───Config_Log
+│   ├───Access switch
+│   ├───Dis-Switch
+│   ├───PC
+│   ├───Server
+│   │   ├───SRV-ANSIBLE-96
+│   │   │   ├───Ansible_Playbook
+│   │   │   └───NetDevOps
+│   │   ├───SRV-RADIUS-96
+│   │   └───SRV-ZABBIX-96
+│   └───WAN-Router
+├───Docs
+│   ├───CI_CD
+│   ├───NetDevOps_Ansible_Playbook_Duong
+│   ├───NetFlow_Nghia
+│   └───NMS_IMP_Huy
+│       └───NMS_IMP
+├───Images
+│   ├───Duong
+│   ├───Huy
+│   └───Kien
+│       └───AAA_3_Tru_Cot
+│           ├───1_Authentication
+│           ├───2_Authorization
+│           └───3_Accounting
+├───netdevops
+│   ├───ansible
+│   ├───ci
+│   └───scripts
+├───Results_Dump
+│   ├───SRV-RADIUS-96
+│   │   ├───freeradius
+│   │   └───tacacs
+│   ├───SRV-ZABBIX-96
+│   └───WAN-Router
+└───Test
+```
+
+### Giải thích chức năng từng thư mục
+
+| Thư mục | Vai trò & Nội dung lưu trữ |
+| :--- | :--- |
+| **`.github/workflows/`** | Chứa các tệp cấu hình pipeline GitHub Actions: `ci.yml` (kiểm tra cú pháp, policy BTL2, quét secret trên cloud) và `cd.yml` (triển khai tự động, smoke test, auto-snapshot qua Self-Hosted Runner `SRV-ANSIBLE-96`). |
+| **`Config_Log/`** | Lưu trữ cấu hình (`running-config`) và nhật ký hệ thống xuất thủ công phân loại theo từng tầng thiết bị: `WAN-Router` (`WAN-R1/R2-96`), `Dis-Switch` (`DSW1/2-96`), `Access switch` (`ASW1-4-96`), `PC` và cụm 3 máy chủ Ubuntu (`SRV-ANSIBLE-96`, `SRV-RADIUS-96`, `SRV-ZABBIX-96`). |
+| **`Docs/`** | Tài liệu hướng dẫn kỹ thuật, đặc tả triển khai và báo cáo thành phần chia theo từng mảng phụ trách: quy trình `CI_CD`, `NetDevOps_Ansible_Playbook_Duong`, `NetFlow_Nghia` và `NMS_IMP_Huy` (Zabbix + SNMPv3 + cảnh báo Telegram). |
+| **`Images/`** | Kho lưu trữ ảnh chụp màn hình làm bằng chứng cho báo cáo và slide, phân tách theo thành viên (`Duong`, `Huy`) và bộ minh chứng 3 trụ cột AAA của `Kien` (`1_Authentication`, `2_Authorization`, `3_Accounting`). |
+| **`netdevops/`** | Mã nguồn tự động hóa mạng chuẩn hóa (Source of Truth) phục vụ CI/CD: `ansible/` (Playbooks `.yml`, `inventory.ini`, `ansible.cfg`), `ci/` (`ci_policy_check.py` kiểm tra quy chuẩn nhóm 96 & chặn lộ token) và `scripts/` (script Python Netmiko và Bash đồng bộ backup GitOps). |
+| **`Results_Dump/`** | Lưu các tệp dữ liệu kết xuất thực tế sau vận hành và kiểm thử dịch vụ: cấu hình `freeradius` và `tacacs` trên `SRV-RADIUS-96`, dữ liệu xuất từ `SRV-ZABBIX-96` và thông số kiểm tra trên `WAN-Router`. |
+| **`Test/`** | Chứa các kịch bản kiểm thử chức năng, nhật ký nghiệm thu và dữ liệu chạy thử nghiệm tổng hợp của toàn hệ thống. |
+
+## Quy hoạch IPAM - VLSM & Danh sách đấu nối cổng:
+* Đây là bảng quy hoạch địa chỉ IPAM và chia mạng con VLSM.
+[IPAM - VLMS](Docs/ipam_vlsm_subnetting_plan.md)
+
+* Đây là bảng đấu nối cáp mạng.
+[Port mapping](Docs/master_patching_matrix.md)
+
+## Báo cáo:
+Các file PDF và Slide trình bày về Bài tập lớn 1.
+[PDF](Docs/BTL1_Report_Nhom96.pdf)
+[Slide](Docs/BTL1_Slide_Nhom96.pdf)
+
+## Best-Practice (Trích xuất từ Slide lý thuyết):
+* Những Best Practice khi thiết kế cho Layer 2 và Layer 3:
+[BTL1 Best Practice](Docs/BTL1-practice.md)
+
+* Những Best Pratice khi thiết kế các hệ thống liên quan Giám sát, Phân tích lưu lượng, Phân quyền và Tự động hóa trong Quản trị mạng:
+[BTL2 Best Practice](Docs/BTL2-practice.md)
+
 ## Thành viên - Nhiệm vụ:
 > Note: Project folder là 'BTL_v0'
 ### Phân công BTL1:
@@ -186,28 +261,6 @@ Sản phẩm:
 - [ ] File cấu hình xuất từ FreeRADIUS (users, clients.conf, tac_plus.conf).
 - [ ] Ảnh chứng minh đủ 3 trụ cột AAA: đăng nhập admin_96, bị từ chối lệnh khi dùng user quyền thấp, và nội dung log `/var/log/freeradius/radacct/.../detail`
 - [ ] Bộ nộp cuối BTL2_Nhom96.zip hoàn chỉnh (.gns3, /Source_and_Scripts/, PDF, PPTX, MP4).
-
-## Tài liệu ghi chú & Giải thích (QUAN TRỌNG):
-Truy cập tại đây [Đường dẫn đến Docs](/Docs/), các tài liệu, file Markdown để giải thích về chi tiết công việc của  từng thành viên, các dùng câu lệnh, bài test kịch bản và kết  quả thu được đều nằm ở đây.
-
-## Quy hoạch IPAM - VLSM & Danh sách đấu nối cổng:
-* Đây là bảng quy hoạch địa chỉ IPAM và chia mạng con VLSM.
-[IPAM - VLMS](Docs/ipam_vlsm_subnetting_plan.md)
-
-* Đây là bảng đấu nối cáp mạng.
-[Port mapping](Docs/master_patching_matrix.md)
-
-## Báo cáo:
-Các file PDF và Slide trình bày về Bài tập lớn 1.
-[PDF](Docs/BTL1_Report_Nhom96.pdf)
-[Slide](Docs/BTL1_Slide_Nhom96.pdf)
-
-## Best-Practice (Trích xuất từ Slide lý thuyết):
-* Những Best Practice khi thiết kế cho Layer 2 và Layer 3:
-[BTL1 Best Practice](Docs/BTL1-practice.md)
-
-* Những Best Pratice khi thiết kế các hệ thống liên quan Giám sát, Phân tích lưu lượng, Phân quyền và Tự động hóa trong Quản trị mạng:
-[BTL2 Best Practice](Docs/BTL2-practice.md)
 
 <!-- ## Other instruction (Old):
 Đây là link cũ tới Google Docs, hướng dẫn kết nối chạy GNS3 hồi đó nhé.
