@@ -1,5 +1,49 @@
 ## Kiểm thử Hệ thống NetDevOps CI/CD & Auto-Backup (Nhóm 96)
 
+```mermaid
+flowchart LR
+    classDef dev fill:#e8f0fe,stroke:#1a73e8,stroke-width:2px,color:#202124
+    classDef ci fill:#fef7e0,stroke:#f9ab00,stroke-width:2px,color:#202124
+    classDef cd fill:#e6f4ea,stroke:#1e8e5a,stroke-width:2px,color:#202124
+    classDef sec fill:#fce8e6,stroke:#d93025,stroke-width:2px,color:#202124
+
+    subgraph DEV ["1. Kỹ sư & GitHub Repo (Public)"]
+        F["Nhánh feat/*<br/>(Sửa Playbook / VLAN / ACL)"]:::dev
+        PR["Pull Request vào main"]:::dev
+        MAIN["Nhánh main<br/>(Docs + Source of Truth)"]:::dev
+        BKP["Nhánh auto-backups<br/>(Chỉ lưu running-config_*.cfg)"]:::dev
+        F --> PR
+    end
+
+    subgraph CI ["2. CI Pipeline (GitHub-Hosted ubuntu-latest)"]
+        C1["Lint cú pháp:<br/>yamllint, flake8, ansible --syntax-check"]:::ci
+        C2["Kiểm tra Logic & Policy:<br/>Header 4 TV, Hostname '96', IP 10.96/16"]:::ci
+        C3["Secret Scan:<br/>Chặn tuyệt đối Telegram Bot Token"]:::sec
+        C1 --> C2 --> C3
+    end
+
+    subgraph GATE ["3. Công tắc & Phê duyệt (Kill-Switch)"]
+        SW{"ENABLE_AUTO_CD == true?<br/>& Không có file FREEZE?"}:::sec
+        APR["Dương bấm Approve<br/>(GitHub Environment)"]:::sec
+        SW -- "Bật" --> APR
+    end
+
+    subgraph CD ["4. CD & Drift Sync (SRV-ANSIBLE-96 trong GNS3)"]
+        R1["Self-Hosted Runner:<br/>1. Dry-run (--check)<br/>2. Deploy Playbook<br/>3. Smoke Test (OSPF/HSRP/VLAN)"]:::cd
+        CRON["Cron định kỳ:<br/>backup_config_96.py<br/>-> Chỉ push khi có diff thật"]:::cd
+        NET["8 Thiết bị Cisco<br/>(2 Router + 6 Switch)"]:::cd
+        R1 --> NET
+        NET --> CRON
+    end
+
+    PR --> C1
+    C3 -- "Pass 100%" --> MAIN
+    MAIN -- "Thay đổi trong netdevops/**" --> SW
+    APR --> R1
+    R1 -. "Chụp config sau deploy" .-> CRON
+    CRON -- "SSH Deploy Key" --> BKP
+```
+
 ### 1. Kiểm thử Auto-Backup & Đồng bộ GitOps (Nhánh `auto-backups`)
 * **Mục tiêu:** Tự động sao lưu `running-config` của 8 thiết bị về `/backups/Group_96/`, lọc bỏ dòng timestamp của Cisco IOS, quét chặn lộ Telegram Bot Token và chỉ đẩy lên nhánh `auto-backups` khi phát sinh thay đổi thực tế (Configuration Drift).
 * **Kết quả:**

@@ -187,24 +187,28 @@ Sản phẩm:
 - [ ] Ảnh chứng minh đủ 3 trụ cột AAA: đăng nhập admin_96, bị từ chối lệnh khi dùng user quyền thấp, và nội dung log `/var/log/freeradius/radacct/.../detail`
 - [ ] Bộ nộp cuối BTL2_Nhom96.zip hoàn chỉnh (.gns3, /Source_and_Scripts/, PDF, PPTX, MP4).
 
+## Tài liệu ghi chú & Giải thích (QUAN TRỌNG):
+Truy cập tại đây [Đường dẫn đến Docs](/Docs/), các tài liệu, file Markdown để giải thích về chi tiết công việc của  từng thành viên, các dùng câu lệnh, bài test kịch bản và kết  quả thu được đều nằm ở đây.
 
-## Quy hoạch IPAM - VLSM:
-Đây là bảng quy hoạch địa chỉ IPAM và chia mạng con VLSM.
+## Quy hoạch IPAM - VLSM & Danh sách đấu nối cổng:
+* Đây là bảng quy hoạch địa chỉ IPAM và chia mạng con VLSM.
 [IPAM - VLMS](Docs/ipam_vlsm_subnetting_plan.md)
 
-## Danh sách đấu nối cổng:
-Đây là bảng đấu nối cáp mạng.
+* Đây là bảng đấu nối cáp mạng.
 [Port mapping](Docs/master_patching_matrix.md)
 
 ## Báo cáo:
 Các file PDF và Slide trình bày về Bài tập lớn 1.
-[PDF](Docs/BTL1_Slide_Nhom96.pdf)
-[Slide](Docs/BTL1_Slide_Nhom96.pptx)
+[PDF](Docs/BTL1_Report_Nhom96.pdf)
+[Slide](Docs/BTL1_Slide_Nhom96.pdf)
 
 ## Best-Practice (Trích xuất từ Slide lý thuyết):
+* Những Best Practice khi thiết kế cho Layer 2 và Layer 3:
 [BTL1 Best Practice](Docs/BTL1-practice.md)
+
+* Những Best Pratice khi thiết kế các hệ thống liên quan Giám sát, Phân tích lưu lượng, Phân quyền và Tự động hóa trong Quản trị mạng:
 [BTL2 Best Practice](Docs/BTL2-practice.md)
 
-## Other instruction (Old):
+<!-- ## Other instruction (Old):
 Đây là link cũ tới Google Docs, hướng dẫn kết nối chạy GNS3 hồi đó nhé.
-[GNS3 Connect](https://docs.google.com/document/d/1U1Dwx6KiZu_nerVl645Fl6TAiWpagkVSutSBnBSF7dM/edit?usp=sharing)
+[GNS3 Connect](https://docs.google.com/document/d/1U1Dwx6KiZu_nerVl645Fl6TAiWpagkVSutSBnBSF7dM/edit?usp=sharing) -->
