@@ -160,14 +160,8 @@ Bash
 ansible-playbook change_password_96.yml -e "new_password=Pass_96@CO3151_New" \
   | tee ~/netdevops_96/logs/ansible_change_password_96.log
 
-# Bước B: Chứng minh đăng nhập thành công bằng mật khẩu mới trên cả 8 thiết bị
-ansible all_network -m cisco.ios.ios_command -a "commands='show privilege'" \
-  -e "ansible_password=Pass_96@CO3151_New ansible_become_password=Pass_96@CO3151_New" \
-  | tee ~/netdevops_96/logs/ansible_verify_new_password_96.log
-
-# Bước C: Hoàn trả đồng loạt về mật khẩu chuẩn Pass_96@CO3151
-ansible-playbook change_password_96.yml \
-  -e "ansible_password=Pass_96@CO3151_New ansible_become_password=Pass_96@CO3151_New new_password=Pass_96@CO3151"
+# Bước B: Hoàn trả về mật khẩu chuẩn Pass_96@CO3151 (RADIUS vẫn là Pass_96@CO3151 nên không cần truyền -e ansible_password)
+ansible-playbook change_password_96.yml -e "new_password=Pass_96@CO3151"
 
 # Bước D: Xác nhận hạ tầng đã quay về mật khẩu chuẩn
 ansible all_network -m cisco.ios.ios_command -a "commands='show privilege'"
@@ -178,10 +172,12 @@ ansible all_network -m cisco.ios.ios_command -a "commands='show privilege'"
   * Bước B: Cả 8 thiết bị trả về `Current privilege level is 15` khi dùng mật khẩu mới `Pass_96@CO3151_New`.
   * Bước C & D: Hoàn trả thành công về `Pass_96@CO3151`, đăng nhập lại bình thường không cần tham số `-e`.
 
-<!-- > **[📸 CHỤP HÌNH 4A & 4B — Chèn vào mục Đổi mật khẩu hàng loạt bằng Ansible]**  
-> *Ảnh 4A:* Kết quả chạy Bước A (`change_password_96.yml`) hiển thị `PLAY RECAP` 8/8 thành công.  
-> *Ảnh 4B:* Kết quả chạy Bước B chứng minh 8/8 thiết bị đăng nhập thành công bằng mật khẩu mới `Pass_96@CO3151_New` (`Current privilege level is 15`).  
-> `![Hình 4A: Chạy Playbook cập nhật mật khẩu hàng loạt trên 8 thiết bị](images/ansible_04a_change_pwd.png)`  
-> `![Hình 4B: Xác minh đăng nhập thành công bằng mật khẩu mới](images/ansible_04b_verify_pwd.png)` -->
+
+**Kết quả:**
+Đổi mật khẩu thành công:
+[Đổi mật khẩu thành công](../../Images/Duong/Chang_Pass_add_New_into_Pass.png)
+
+Khôi phục mật khẩu, so sánh khác nhau:
+[Đổi mật khẩu lại và so sánh](../../Images/Duong/Return_origin_Pass_and_Compare.png)
 
 ---
