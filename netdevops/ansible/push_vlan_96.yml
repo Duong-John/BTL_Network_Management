@@ -7,7 +7,7 @@
 #   2. 2311147 - Huynh Duc Huy
 #   3. 2312271 - Nguyen Trong Nghia
 #   4. 2311744 - Tran Trung Kien
-# MUC DICH: Playbook Ansible day VLAN moi hang loat xuong 6 Switch (DSW1-2, ASW1-4)
+# MUC DICH: Playbook Ansible day VLAN moi hang loat xuong 6 Switch (DSW1-2, ASW1-4)(demo video)
 # ==============================================================================
 
 - name: Day cau hinh VLAN hang loat tren 6 Switch Nhom 96
