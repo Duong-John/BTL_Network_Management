@@ -1,11 +1,3 @@
-#!/usr/bin/env python3
-
-# --- IMPORTANT - IMPORTANT - IMPORTANT ---
-# This file is in SRV-ZABBIX-96
-# Location: ~/netdevops_96/scripts/push_vlan_96.py
-# After pasting, run: chmod +x ~/netdevops_96/scripts/push_vlan_96.py
-# --- IMPORTANT - IMPORTANT - IMPORTANT ---
-
 """
 ==============================================================================
 MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS)
@@ -71,7 +63,8 @@ def push_vlan_to_switch(host_ip: str, vlan_id: int, vlan_name: str) -> bool:
         "username": USERNAME,
         "password": PASSWORD,
         "secret": ENABLE_SECRET,
-        "timeout": 20,
+        "timeout": 60,
+        "read_timeout_override": 90,
     }
 
     print(f"[*] Dang ket noi SSH toi Switch {host_ip} ...")
