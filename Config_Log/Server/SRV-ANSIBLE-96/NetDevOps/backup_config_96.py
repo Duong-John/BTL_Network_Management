@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-
-# --- IMPORTANT - IMPORTANT - IMPORTANT ---
-# This file is in SRV-ZABBIX-96
-# Location: ~/netdevops_96/scripts/backup_config_96.py
-# After pasting, run: chmod +x ~/netdevops_96/scripts/backup_config_96.py
-# --- IMPORTANT - IMPORTANT - IMPORTANT ---
 """
 ==============================================================================
 MON HOC: QUAN TRI MANG (CO3151) - BAI TAP LON 2 (NETDEVOPS)
@@ -75,7 +69,8 @@ def backup_device(host_ip: str) -> bool:
         "username": USERNAME,
         "password": PASSWORD,
         "secret": ENABLE_SECRET,
-        "timeout": 20,
+        "timeout": 60,
+        "read_timeout_override": 90,
     }
 
     print(f"[*] Dang ket noi SSH toi {host_ip} ...")
